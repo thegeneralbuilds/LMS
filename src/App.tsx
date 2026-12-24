@@ -15,7 +15,7 @@ const initials=(s:string)=>s.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").t
 const resolvePitch=(text:string,lead:Lead,attrs:Attribute[])=>text.replace(/\$([\w-]+)/g,(_,key:string)=>{const a=attrs.find(x=>x.name.toLowerCase()===key.toLowerCase());return a?(lead.values[a.id]||""): "";}).replace(/\s+/g," ").trim();
 const navItems=[["Workspace",FolderKanban],["Dashboard",LayoutDashboard],["Sheets",Columns3],["Enquiries",Inbox],["Leads",Search]] as const;
 function App(){
- const [data,setData]=useState<AppData>(load),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
+ const [data,setData]=useState<AppData>(load),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{localStorage.setItem("lms-data",JSON.stringify(data));},[data]);
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),2600);return()=>clearTimeout(t)},[toast]);
@@ -66,6 +66,17 @@ function App(){
    {modal==="users"&&ws&&<><div className="users-list">{ws.users.map(u=><div className="user-row" key={u.id}><span className="avatar">{initials(u.name)}</span><span><b>{u.name}</b><small>{u.username} · {u.role}</small></span><button className="icon-btn" onClick={()=>{setEditingId(u.id);setForm({userName:u.name,userPhone:u.phone,username:u.username,role:u.role});setModal("user")}}>Edit</button><button className="icon-btn danger-icon" onClick={()=>updateWs(w=>({...w,users:w.users.filter(x=>x.id!==u.id)}))}><Trash2 size={15}/></button></div>)}</div><div className="modal-actions split"><button className="button secondary" onClick={()=>setModal("json-users")}><Upload size={14}/> Import JSON</button><button className="button primary" onClick={()=>{setEditingId(null);setForm({});setModal("user")}}><Plus size={15}/> Add user</button></div></>}
    {modal==="settings"&&<><p className="modal-copy">LMS is running in local prototype mode. Your workspaces, leads and settings are saved in this browser.</p><button className="button secondary" onClick={()=>{if(confirm("Reset all local data to the demo workspace?")){setData(starter);notify("Demo data restored");modalClose()}}}>Reset demo data</button><div className="modal-actions"><button className="button primary" onClick={modalClose}>Close</button></div></>}
   </section></div>}
+  <div className="mobile-quick-widget">
+    {mobileToolsOpen&&<div className="mobile-quick-menu" role="group" aria-label="Quick actions">
+      <button onClick={()=>{setMobileToolsOpen(false);openLead()}}><Plus size={16}/> Add lead</button>
+      <button onClick={()=>{setMobileToolsOpen(false);setModal("json-leads")}}><Upload size={16}/> Import JSON</button>
+      <button onClick={()=>{setMobileToolsOpen(false);setModal("pitches")}}><MessageCircle size={16}/> Customise pitches</button>
+      <button onClick={()=>{setMobileToolsOpen(false);setPage("Dashboard")}}><BarChart3 size={16}/> Dashboard</button>
+    </div>}
+    <button className={`mobile-quick-trigger ${mobileToolsOpen?"is-open":""}`} onClick={()=>setMobileToolsOpen(v=>!v)} aria-label={mobileToolsOpen?"Close quick actions":"Open quick actions"} aria-expanded={mobileToolsOpen}>
+      {mobileToolsOpen?<X size={21}/>:<Sparkles size={21}/>}
+    </button>
+  </div>
   {toast&&<div className="toast"><Check size={15}/>{toast}</div>}
  </div>;
 }
