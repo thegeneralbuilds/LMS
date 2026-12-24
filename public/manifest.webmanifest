@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "LMS — Sales Workspace",
+  "short_name": "LMS",
+  "description": "Your sales workspace and lead manager.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#090a0b",
+  "theme_color": "#090a0b",
+  "icons": [
+    { "src": "/lms-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
