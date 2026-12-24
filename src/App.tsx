@@ -4,7 +4,7 @@ import { Activity, Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check,
 type Attribute={id:string;name:string;type:"text"|"phone"|"email"|"number"};
 type Status={id:string;name:string;values:string[];ordered:boolean};
 type Channel="whatsapp"|"email";
-type Pitch={id:string;name:string;channel:Channel;message:string;subject?:string;enabled:boolean};
+type Pitch={id:string;name:string;channel?:Channel;message:string;subject?:string;enabled:boolean};
 type Lead={id:string;values:Record<string,string>;statuses:Record<string,string>;createdAt:string;archived?:boolean;source?:string};
 type TeamUser={id:string;name:string;phone:string;username:string;role:string;permissions:string[]};
 type Workspace={id:string;name:string;attributes:Attribute[];statuses:Status[];pitches:Pitch[];leads:Lead[];users:TeamUser[]};
