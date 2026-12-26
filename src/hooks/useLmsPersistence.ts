@@ -1,9 +1,24 @@
 import { useEffect } from "react";
 import type { AppData } from "../types/domain";
-import { STORAGE_KEY } from "../data/local-storage";
+import { getLmsRepository, LmsDataError } from "../data/repositories";
 
 export function useLmsPersistence(data: AppData) {
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    // Coalesce rapid UI edits into one storage write.
+    const timer = window.setTimeout(() => {
+      try {
+        getLmsRepository().save(data);
+        window.dispatchEvent(new CustomEvent("lms-persistence-status", { detail: { status: "saved" } }));
+      } catch (error) {
+        const dataError = error instanceof LmsDataError
+          ? error
+          : new LmsDataError("STORAGE_WRITE_FAILED", "LMS changes could not be saved.", error);
+        window.dispatchEvent(new CustomEvent("lms-persistence-status", {
+          detail: { status: "error", code: dataError.code, message: dataError.message },
+        }));
+      }
+    }, 150);
+
+    return () => window.clearTimeout(timer);
   }, [data]);
 }
