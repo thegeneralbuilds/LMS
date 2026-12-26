@@ -70,7 +70,7 @@ For destructive or non-backward-compatible changes, use an expand/migrate/contra
 
 ## Build verification
 
-Run locally with Node.js 20 or newer:
+Run locally with Node.js 22 or newer:
 
 ```sh
 npm install
