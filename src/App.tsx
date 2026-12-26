@@ -1,29 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Columns3, Download, Filter, FolderKanban, Inbox, LayoutDashboard, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Trash2, Upload, Users, X, Zap } from "lucide-react";
-
-type Attribute={id:string;name:string;type:"text"|"phone"|"email"|"number"};
-type Status={id:string;name:string;values:string[];ordered:boolean};
-type Channel="whatsapp"|"email";
-type Pitch={id:string;name:string;channel?:Channel;message:string;subject?:string;enabled:boolean};
-type Lead={id:string;values:Record<string,string>;statuses:Record<string,string>;createdAt:string;archived?:boolean;source?:string};
-type TeamUser={id:string;name:string;phone:string;username:string;role:string;permissions:string[]};
-type Workspace={id:string;name:string;attributes:Attribute[];statuses:Status[];pitches:Pitch[];leads:Lead[];users:TeamUser[]};
-type AppData={workspaces:Workspace[];activeId:string|null};
-const uid=()=>Math.random().toString(36).slice(2,10);
-const starter:AppData={activeId:"ws-demo",workspaces:[{id:"ws-demo",name:"Demo Sales Engine",attributes:[{id:"a-name",name:"Name",type:"text"},{id:"a-phone",name:"Phone",type:"phone"},{id:"a-interest",name:"Interested In",type:"text"},{id:"a-location",name:"Location",type:"text"}],statuses:[{id:"s-contact",name:"Contact stage",values:["Not contacted","Contacted","Qualified","Converted"],ordered:true},{id:"s-follow",name:"Follow-up",values:["Pending","Followed up","Rejected"],ordered:false}],pitches:[{id:"p1",name:"Initial contact",message:"Hey $Name! I’m reaching out about your interest in $Interested In. Are you available for a quick conversation?",enabled:true},{id:"p2",name:"Follow-up",message:"Hi $Name, just following up on our conversation about $Interested In. Would you like me to share more details?",enabled:true},{id:"p3",name:"Closing",message:"Hey $Name! Happy to help you take the next step. Shall we get started?",enabled:true}],leads:[{id:"l1",values:{"a-name":"Aarav Sharma","a-phone":"919876543210","a-interest":"Gym management software","a-location":"Siliguri"},statuses:{"s-contact":"Qualified","s-follow":"Followed up"},createdAt:new Date().toISOString()},{id:"l2",values:{"a-name":"Maya Das","a-phone":"919876543211","a-interest":"Hotel booking system","a-location":"Darjeeling"},statuses:{"s-contact":"Contacted","s-follow":"Pending"},createdAt:new Date().toISOString()},{id:"l3",values:{"a-name":"Rohan Rai","a-phone":"919876543212","a-interest":"Gym management software","a-location":"Kurseong"},statuses:{"s-contact":"Not contacted","s-follow":"Pending"},createdAt:new Date().toISOString()}],users:[{id:"u1",name:"Priyanshu Sharma",phone:"",username:"admin",role:"Admin",permissions:["all"]},{id:"u2",name:"Alex Morgan",phone:"919800000001",username:"alex",role:"Sales",permissions:["view_leads","edit_leads"]}]}]};
-const load=():AppData=>{try{const raw=localStorage.getItem("lms-data");return raw?JSON.parse(raw):starter}catch{return starter}};
-const initials=(s:string)=>s.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
-const resolvePitch=(text:string,lead:Lead,attrs:Attribute[])=>text.replace(/\$([\w-]+(?:\s+[\w-]+)*)/g,(_,key:string)=>{const normalized=key.replace(/\s+/g,"").toLowerCase();const a=attrs.find(x=>x.name.replace(/\s+/g,"").toLowerCase()===normalized);return a?(lead.values[a.id]||""): "";}).replace(/\s+/g," ").trim();
-const navItems=[["Workspace",FolderKanban],["Dashboard",LayoutDashboard],["Sheets",Columns3],["Enquiries",Inbox],["Leads",Search]] as const;
+import type { AppData, Attribute, Channel, Lead, Status, TeamUser, Workspace } from "./types/domain";
+import { starter } from "./data/starter-data";
+import { loadInitialData } from "./data/local-storage";
+import { uid } from "./lib/id";
+import { initials, resolvePitch } from "./lib/lead-utils";
+import { Metric } from "./components/shared/Metric";
+import { useLmsPersistence } from "./hooks/useLmsPersistence";
+import { selectVisibleLeads } from "./features/leads/selectors";
+import { AppSidebar } from "./components/layout/AppSidebar";
+import { MobileQuickActions } from "./components/layout/MobileQuickActions";
+import { usePwaInstall } from "./hooks/usePwaInstall";
 function App(){
- const [data,setData]=useState<AppData>(load),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
+ const { isInstalled, installApp } = usePwaInstall();
+ const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{localStorage.setItem("lms-data",JSON.stringify(data));},[data]);
+ useLmsPersistence(data);
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),2600);return()=>clearTimeout(t)},[toast]);
  const ws=data.workspaces.find(w=>w.id===data.activeId)||null;
  const updateWs=(fn:(w:Workspace)=>Workspace)=>setData(d=>({...d,workspaces:d.workspaces.map(w=>w.id===d.activeId?fn(w):w)}));
  const activeLeads=ws?.leads.filter(l=>showArchived?l.archived:!l.archived)||[];
- const visibleLeads=useMemo(()=>{if(!ws)return[];let rows=[...ws.leads.filter(l=>showArchived?l.archived:!l.archived)];if(query.trim())rows=rows.filter(l=>Object.values(l.values).some(v=>v.toLowerCase().includes(query.toLowerCase())));if(filterStatus&&filterValue)rows=rows.filter(l=>l.statuses[filterStatus]===filterValue);if(sortStatus){const st=ws.statuses.find(s=>s.id===sortStatus);const target=st?.values.indexOf(sortValue)??-1;if(sortValue&&target>=0){rows=rows.filter(l=>{const i=st?.values.indexOf(l.statuses[sortStatus]||"")??-1;return sortMode==="strict"?i===target:(st?.ordered?i>=target:i===target);});}else{const index=(l:Lead)=>st?.values.indexOf(l.statuses[sortStatus]||"")??-1;rows.sort((a,b)=>index(b)-index(a));}}return rows;},[ws,query,filterStatus,filterValue,sortStatus,sortMode,showArchived]);
+ const visibleLeads=useMemo(()=>selectVisibleLeads({workspace:ws,showArchived,query,filterStatus,filterValue,sortStatus,sortValue,sortMode}),[ws,query,filterStatus,filterValue,sortStatus,sortValue,sortMode,showArchived]);
  const notify=(s:string)=>setToast(s);
  const openLead=(lead?:Lead)=>{setEditingId(lead?.id||null);setForm(lead?{...lead.values,...lead.statuses}:{ });setModal("lead");};
  const saveLead=()=>{if(!ws)return;const values:Record<string,string>={},statuses:Record<string,string>={};ws.attributes.forEach(a=>values[a.id]=form[a.id]||"");ws.statuses.forEach(s=>statuses[s.id]=form[s.id]||"");if(!values[ws.attributes.find(a=>a.name.toLowerCase()==="name")?.id||""]?.trim()){notify("A lead name is required");return;}updateWs(w=>({...w,leads:editingId?w.leads.map(l=>l.id===editingId?{...l,values,statuses}:l):[{id:uid(),values,statuses,createdAt:new Date().toISOString()},...w.leads]}));setModal("");notify(editingId?"Lead updated":"Lead added");};
@@ -36,12 +33,11 @@ function App(){
  const addPitch=()=>{if(!ws)return;const name=prompt(`${activeChannel==="email"?"Email":"WhatsApp"} pitch name`);if(!name?.trim())return;updateWs(w=>({...w,pitches:[...w.pitches,{id:uid(),name:name.trim(),channel:activeChannel,message:activeChannel==="email"?"Hi $Name,\\n\\nI wanted to reach out about $Interested In.":"Hi $Name, ...",subject:activeChannel==="email"?"Following up about $Interested In":"",enabled:true}]}));};
  const deleteLead=(lead:Lead,archive:boolean)=>{if(!ws)return;updateWs(w=>({...w,leads:w.leads.map(l=>l.id===lead.id?{...l,archived:archive}:l)}));setSelected(null);notify(archive?"Lead archived":"Lead restored");};
  const modalClose=()=>{setModal("");setEditingId(null);setForm({});};
- const sidebarContent=<><div className="brand"><div className="brand-mark">L</div><div><b>LMS</b><small>SALES OPERATIONS</small></div><button className="icon-btn collapse" onClick={()=>setSidebar(false)} title="Close sidebar"><ChevronLeft size={17}/></button></div><div className="nav-label">WORKSPACE</div><nav>{navItems.map(([label,Icon])=><button key={label} className={`nav-item ${page===label?"active":""}`} onClick={()=>{setPage(label);setMobileOpen(false)}}><Icon size={17}/><span>{label}</span>{label==="Leads"&&<span className="nav-count">02</span>}</button>)}</nav><div className="sidebar-bottom"><div className="workspace-mini"><div className="avatar">PS</div><div><b>Personal workspace</b><small>Owner account</small></div><MoreHorizontal size={16}/></div><div className="sidebar-links"><button onClick={()=>setModal("settings")}><Settings2 size={16}/> Settings</button><button onClick={()=>notify("Help centre coming soon")}><CircleHelp size={16}/> Help</button></div><div className="sidebar-foot">LOCAL MVP · DATA STAYS IN THIS BROWSER</div></div></>;
  return <div className={`app-shell ${sidebarSide==="right"?"side-right":""}`}>
-  {sidebar&&<aside className={`sidebar ${mobileOpen?"mobile-open":""}`}>{sidebarContent}</aside>}
+  {sidebar&&<aside className={`sidebar ${mobileOpen?"mobile-open":""}`}><AppSidebar page={page} setPage={setPage} setSidebar={setSidebar} setMobileOpen={setMobileOpen} setModal={setModal} notify={notify} /></aside>}
   {mobileOpen&&<button className="mobile-scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
   <main className="main-area">
-   <header className="topbar"><div className="topbar-left">{!sidebar&&<button className="icon-btn" onClick={()=>setSidebar(true)} title="Open sidebar"><Menu size={19}/></button>}<button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="breadcrumb">LMS <ChevronRight size={13}/><span>{page}</span></div></div><div className="topbar-actions"><span className="status-dot"/> <span className="saved-label">All changes saved</span><button className="icon-btn" onClick={()=>setSidebarSide(s=>s==="left"?"right":"left")} title="Move sidebar"><ArrowLeftRight size={17}/></button><button className="icon-btn" onClick={()=>notify("You're all caught up")}><Bell size={17}/></button><div className="avatar small">PS</div></div></header>
+   <header className="topbar"><div className="topbar-left">{!sidebar&&<button className="icon-btn" onClick={()=>setSidebar(true)} title="Open sidebar"><Menu size={19}/></button>}<button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="breadcrumb">LMS <ChevronRight size={13}/><span>{page}</span></div></div><div className="topbar-actions"><button className="button secondary install-app-button" onClick={installApp} disabled={isInstalled} title={isInstalled?"LMS is installed":"Install LMS on this device"}><Download size={14}/><span>{isInstalled?"Installed":"Install app"}</span></button><span className="status-dot"/> <span className="saved-label">All changes saved</span><button className="icon-btn" onClick={()=>setSidebarSide(s=>s==="left"?"right":"left")} title="Move sidebar"><ArrowLeftRight size={17}/></button><button className="icon-btn" onClick={()=>notify("You're all caught up")}><Bell size={17}/></button><div className="avatar small">PS</div></div></header>
    <div className="page-wrap">
     {page==="Workspace"&&<><div className="page-heading"><div><div className="eyebrow">SALES ENVIRONMENT</div><h1>Workspace</h1><p>Configure your sales engine and manage every prospect.</p></div><button className="button secondary" onClick={addWorkspace}><Plus size={16}/> New workspace</button></div>
      <section className="workspace-switcher"><div className="section-kicker">YOUR WORKSPACES</div><div className="workspace-tabs">{data.workspaces.map(w=><button key={w.id} className={w.id===data.activeId?"workspace-tab selected": "workspace-tab"} onClick={()=>setData(d=>({...d,activeId:w.id}))}>{w.name}</button>)}<button className="add-workspace" onClick={addWorkspace}><Plus size={16}/></button></div></section>
@@ -67,20 +63,9 @@ function App(){
    {modal==="users"&&ws&&<><div className="users-list">{ws.users.map(u=><div className="user-row" key={u.id}><span className="avatar">{initials(u.name)}</span><span><b>{u.name}</b><small>{u.username} · {u.role}</small></span><button className="icon-btn" onClick={()=>{setEditingId(u.id);setForm({userName:u.name,userPhone:u.phone,username:u.username,role:u.role});setModal("user")}}>Edit</button><button className="icon-btn danger-icon" onClick={()=>updateWs(w=>({...w,users:w.users.filter(x=>x.id!==u.id)}))}><Trash2 size={15}/></button></div>)}</div><div className="modal-actions split"><button className="button secondary" onClick={()=>setModal("json-users")}><Upload size={14}/> Import JSON</button><button className="button primary" onClick={()=>{setEditingId(null);setForm({});setModal("user")}}><Plus size={15}/> Add user</button></div></>}
    {modal==="settings"&&<><p className="modal-copy">LMS is running in local prototype mode. Your workspaces, leads and settings are saved in this browser.</p><button className="button secondary" onClick={()=>{if(confirm("Reset all local data to the demo workspace?")){setData(starter);notify("Demo data restored");modalClose()}}}>Reset demo data</button><div className="modal-actions"><button className="button primary" onClick={modalClose}>Close</button></div></>}
   </section></div>}
-  <div className="mobile-quick-widget">
-    {mobileToolsOpen&&<div className="mobile-quick-menu" role="group" aria-label="Quick actions">
-      <button onClick={()=>{setMobileToolsOpen(false);openLead()}}><Plus size={16}/> Add lead</button>
-      <button onClick={()=>{setMobileToolsOpen(false);setModal("json-leads")}}><Upload size={16}/> Import JSON</button>
-      <button onClick={()=>{setMobileToolsOpen(false);setModal("pitches")}}><MessageCircle size={16}/> Customise pitches</button>
-      <button onClick={()=>{setMobileToolsOpen(false);setPage("Dashboard")}}><BarChart3 size={16}/> Dashboard</button>
-    </div>}
-    <button className={`mobile-quick-trigger ${mobileToolsOpen?"is-open":""}`} onClick={()=>setMobileToolsOpen(v=>!v)} aria-label={mobileToolsOpen?"Close quick actions":"Open quick actions"} aria-expanded={mobileToolsOpen}>
-      {mobileToolsOpen?<X size={21}/>:<Sparkles size={21}/>}
-    </button>
-  </div>
+   <MobileQuickActions open={mobileToolsOpen} setOpen={setMobileToolsOpen} openLead={() => openLead()} setModal={setModal} setPage={setPage} />
   {toast&&<div className="toast"><Check size={15}/>{toast}</div>}
  </div>;
 }
-function Metric({label,value,icon}:{label:string;value:number;icon:React.ReactNode}){return <div className="metric-card"><div className="metric-icon">{icon}</div><span>{label}</span><strong>{value}</strong><small>Current workspace</small></div>}
 
 export default App;
