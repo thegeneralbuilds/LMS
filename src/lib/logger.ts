@@ -31,10 +31,10 @@ function safeContext(context?: Record<string, unknown>): Record<string, string |
 
 function redactMessage(value: string): string {
   return value
-    .replace(/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]")
-    .replace(/\\b(?:\\+?\\d[\\d .()-]{7,}\\d)\\b/g, "[REDACTED_PHONE]")
-    .replace(/\\b(?:eyJ[A-Za-z0-9_-]{20,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]+)\\b/g, "[REDACTED_CREDENTIAL]")
-    .replace(/([?&](?:token|key|code|password)=)[^&\\s]+/gi, "$1[REDACTED]")
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]")
+    .replace(/\b(?:\+?\d[\d .()-]{7,}\d)\b/g, "[REDACTED_PHONE]")
+    .replace(/\b(?:eyJ[A-Za-z0-9_-]{20,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]+)\b/g, "[REDACTED_CREDENTIAL]")
+    .replace(/([?&](?:token|key|code|password)=)[^&\s]+/gi, "$1[REDACTED]")
     .slice(0, 240);
 }
 
