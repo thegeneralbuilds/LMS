@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { AuthGate } from "./auth/AuthGate";
 import "./styles.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
@@ -18,6 +19,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <AuthGate><App /></AuthGate>
   </React.StrictMode>
 );
