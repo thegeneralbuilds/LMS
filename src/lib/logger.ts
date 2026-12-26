@@ -45,7 +45,7 @@ export function logLmsEvent(
     id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     level,
     code: code.slice(0, 80),
-    message: message.slice(0, 240),
+    message: redactMessage(message),
     timestamp: new Date().toISOString(),
     context: safeContext(context),
   };
