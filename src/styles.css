@@ -90,10 +90,21 @@
 }
 .app-shell .nav-item.active,
 .app-shell .nav-item:hover {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff;
+  color: var(--theme-accentDeep) !important;
+  -webkit-text-fill-color: var(--theme-accentDeep);
 }
 .app-shell .nav-item.active > svg,
 .app-shell .nav-item:hover > svg {
+  color: var(--theme-accentDeep) !important;
+}
+
+/* Snowfall theme: highlighted navigation labels and icons use white for contrast. */
+.app-shell.theme-winter .nav-item.active,
+.app-shell.theme-winter .nav-item:hover,
+.app-shell.theme-winter .nav-item.active > span:not(.nav-count),
+.app-shell.theme-winter .nav-item:hover > span:not(.nav-count),
+.app-shell.theme-winter .nav-item.active > svg,
+.app-shell.theme-winter .nav-item:hover > svg {
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
 }
