@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { AppData } from "../types/domain";
 import { getLmsRepository, LmsDataError } from "../data/repositories";
+import { logLmsError, logLmsEvent } from "../lib/logger";
 
 export function useLmsPersistence(data: AppData) {
   const initialData = useRef(data);
@@ -16,7 +17,7 @@ export function useLmsPersistence(data: AppData) {
         getLmsRepository().save(data);
         window.dispatchEvent(new CustomEvent("lms-persistence-status", { detail: { status: "saved" } }));
       } catch (error) {
-        const dataError = error instanceof LmsDataError
+        logLmsError("PERSISTENCE_SAVE_FAILED", error);\n        const dataError = error instanceof LmsDataError
           ? error
           : new LmsDataError("STORAGE_WRITE_FAILED", "LMS changes could not be saved.", error);
         window.dispatchEvent(new CustomEvent("lms-persistence-status", {
