@@ -8,7 +8,7 @@ This repository uses Vercel's Git integration for preview and production deploym
 2. Require the **LMS CI / Typecheck, production build, and artifact smoke test** check to pass.
 3. Review the PR diff and preview deployment. Verify sign-in, workspace isolation, lead CRUD, import/export, settings, and mobile layouts against the current release scope.
 4. Merge only after the authorised reviewer approves the PR.
-5. Promote changes to `main) only through the repository's approved merge process. Vercel's production branch must be `main`.
+5. Promote changes to `main` only through the repository's approved merge process. Vercel's production branch must be `main`.
 6. Verify the resulting production deployment is **Ready**, then perform the post-deploy smoke checks below.
 
 Do not merge a draft PR merely because its branch builds. Never bypass a failing required check without an explicitly documented incident decision.
@@ -17,17 +17,17 @@ Do not merge a draft PR merely because its branch builds. Never bypass a failing
 
 Configure these in GitHub repository Settings because they are access-control settings, not source files:
 
-- Protect `main); require pull requests before merging.
+- Protect `main`; require pull requests before merging.
 - Require the **LMS CI / Typecheck, production build, and artifact smoke test** status check.
 - Require at least one authorised review and dismiss stale approvals after new commits.
-- Restrict force pushes and branch deletion on `main).
+- Restrict force pushes and branch deletion on `main`.
 - Apply the same policy to administrators where the organisation's governance permits.
 - Keep GitHub Actions permissions read-only by default.
 
 ## Vercel project settings (Vercel supervisor action)
 
 - Confirm the linked project is the LMS project and its Root Directory is the repository root.
-- Set the Production Branch to `main).
+- Set the Production Branch to `main`.
 - Keep Git-based Preview deployments enabled for pull requests.
 - Do not add Supabase service-role keys, database passwords, or other privileged secrets to browser-exposed `VITE_*` variables.
 - The current application accepts a Supabase project URL and publishable/legacy anon key through Settings. Only a publishable/anon key belongs in the browser; RLS must enforce all data access.
