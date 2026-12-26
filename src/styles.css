@@ -54,3 +54,5 @@
 .sidebar-resizer.is-resizing{cursor:col-resize}
 .app-shell:has(.sidebar-resizer.is-resizing){cursor:col-resize;user-select:none}
 @media(max-width:760px){.sidebar-resizer{display:none}}
+
+.side-right .sidebar-resizer{order:3}
