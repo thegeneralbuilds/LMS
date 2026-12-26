@@ -177,7 +177,7 @@ function App(){
  const themeColors:Record<string,string>=themeMode==="original"?CORE_THEME_COLORS:themeMode==="winter"?WINTER_THEME_COLORS:customThemeColors;
  const themeStyle={...Object.fromEntries(Object.entries(themeColors).map(([key,value])=>[`--theme-${key}`,value])),...deriveThemePalette(themeColors)} as React.CSSProperties;
  useEffect(()=>{Object.entries(themeStyle).forEach(([key,value])=>document.documentElement.style.setProperty(key,String(value)));},[themeMode,customThemeColors]);
- const updateThemeColor=(key:string,value:string)=>{setCustomThemeColors(colors=>({...colors,[key]:value}));setThemeMode("custom");};
+ const updateThemeColor=(key:string,value:string)=>{setCustomThemeColors({...themeColors,[key]:value});setThemeMode("custom");};
  const resetCustomTheme=()=>{setCustomThemeColors({...CORE_THEME_COLORS});setThemeMode("custom");notify("Custom palette reset to the original colours");};
  useEffect(()=>{if(!sidebarResizing)localStorage.setItem("lms-sidebar-width",String(sidebarWidth));},[sidebarWidth,sidebarResizing]);
  const resizeSidebar=(event:React.PointerEvent<HTMLDivElement>)=>{if(!sidebarResizing)return;const next=sidebarSide==="left"?event.clientX:window.innerWidth-event.clientX;setSidebarWidth(Math.max(200,Math.min(420,next)));};
