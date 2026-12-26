@@ -13,6 +13,10 @@ interface LeadSelectionOptions {
   sortMode: LeadSortMode;
 }
 
+/**
+ * Derives the visible lead set without allocating multiple intermediate
+ * searchable arrays for every row. This remains synchronous and deterministic.
+ */
 export function selectVisibleLeads({
   workspace,
   showArchived,
@@ -23,47 +27,38 @@ export function selectVisibleLeads({
   sortValue,
   sortMode,
 }: LeadSelectionOptions): Lead[] {
-  if (!workspace) return [];
-
-  let rows = workspace.leads.filter((lead) => showArchived ? Boolean(lead.archived) : !lead.archived);
+  if (!workspace?.leads.length) return [];
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  if (normalizedQuery) {
-    rows = rows.filter((lead) => {
-      const searchable = [
-        ...Object.values(lead.values),
-        ...Object.values(lead.statuses),
-        lead.source ?? "",
-        lead.id,
-      ];
-      return searchable.some((value) => value.toLocaleLowerCase().includes(normalizedQuery));
+  const status = sortStatus ? workspace.statuses.find((item) => item.id === sortStatus) : undefined;
+  const target = status && sortValue ? status.values.indexOf(sortValue) : -1;
+  const statusOrder = status ? new Map(status.values.map((value, index) => [value, index])) : null;
+
+  const rows: Lead[] = [];
+  for (const lead of workspace.leads) {
+    if (showArchived ? !lead.archived : Boolean(lead.archived)) continue;
+    if (filterStatus && filterValue && lead.statuses[filterStatus] !== filterValue) continue;
+
+    if (normalizedQuery) {
+      const searchable = Object.values(lead.values).join("\n") + "\n" +
+        Object.values(lead.statuses).join("\n") + "\n" +
+        (lead.source ?? "") + "\n" + lead.id;
+      if (!searchable.toLocaleLowerCase().includes(normalizedQuery)) continue;
+    }
+
+    if (status && target >= 0) {
+      const index = statusOrder?.get(lead.statuses[sortStatus] || "") ?? -1;
+      if (sortMode === "strict" ? index !== target : status.ordered ? index < target : index !== target) continue;
+    }
+    rows.push(lead);
+  }
+
+  if (status && target < 0) {
+    rows.sort((a, b) => {
+      const aIndex = statusOrder?.get(a.statuses[sortStatus] || "") ?? -1;
+      const bIndex = statusOrder?.get(b.statuses[sortStatus] || "") ?? -1;
+      return bIndex - aIndex || a.createdAt.localeCompare(b.createdAt);
     });
   }
-
-  if (filterStatus && filterValue) {
-    rows = rows.filter((lead) => lead.statuses[filterStatus] === filterValue);
-  }
-
-  if (sortStatus) {
-    const status = workspace.statuses.find((item) => item.id === sortStatus);
-    if (status) {
-      const target = status.values.indexOf(sortValue);
-      if (sortValue && target >= 0) {
-        rows = rows.filter((lead) => {
-          const index = status.values.indexOf(lead.statuses[sortStatus] || "");
-          return sortMode === "strict"
-            ? index === target
-            : status.ordered ? index >= target : index === target;
-        });
-      } else {
-        rows = [...rows].sort((a, b) => {
-          const aIndex = status.values.indexOf(a.statuses[sortStatus] || "");
-          const bIndex = status.values.indexOf(b.statuses[sortStatus] || "");
-          return bIndex - aIndex || a.createdAt.localeCompare(b.createdAt);
-        });
-      }
-    }
-  }
-
   return rows;
 }
