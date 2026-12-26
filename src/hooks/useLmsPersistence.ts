@@ -14,7 +14,7 @@ export function useLmsPersistence(data: AppData) {
     // Coalesce rapid UI edits into one storage write.
     const timer = window.setTimeout(() => {
       try {
-        getLmsRepository().save(data);
+        getLmsRepository().save(data);\n        logLmsEvent("debug", "PERSISTENCE_SAVE_SUCCEEDED", "Application data saved.");
         window.dispatchEvent(new CustomEvent("lms-persistence-status", { detail: { status: "saved" } }));
       } catch (error) {
         logLmsError("PERSISTENCE_SAVE_FAILED", error);\n        const dataError = error instanceof LmsDataError
