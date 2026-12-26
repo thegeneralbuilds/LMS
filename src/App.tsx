@@ -7,6 +7,8 @@ import { uid } from "./lib/id";
 import { initials, resolvePitch } from "./lib/lead-utils";
 import { Metric } from "./components/shared/Metric";
 import { useLmsPersistence } from "./hooks/useLmsPersistence";
+
+const navItems = [["Workspace", FolderKanban], ["Dashboard", LayoutDashboard], ["Sheets", Columns3], ["Enquiries", Inbox], ["Leads", Search]] as const;
 function App(){
  const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
