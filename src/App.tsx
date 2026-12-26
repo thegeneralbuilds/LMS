@@ -161,190 +161,24 @@ const BASE_THEME_COLORS: Record<string,string> = {
   "20271d": "#20271d",
   "d7e9b3": "#d7e9b3"
 };
-const THEME_COLOR_USAGE: Record<string,number> = {
-  "e9eaec": 3,
-  "090a0b": 2,
-  "111315": 1,
-  "171a1d": 1,
-  "25292d": 1,
-  "858b92": 1,
-  "d7f36a": 6,
-  "b9d94e": 1,
-  "e77979": 1,
-  "20291a": 2,
-  "10120c": 1,
-  "0d0f10": 1,
-  "14170b": 1,
-  "777f86": 2,
-  "9ba1a7": 1,
-  "1c2117": 1,
-  "e7f6b5": 1,
-  "343a2b": 1,
-  "969da4": 1,
-  "5f666c": 1,
-  "0c0e0fdd": 1,
-  "e5e8e9": 1,
-  "858c91": 1,
-  "293121": 1,
-  "d9f28c": 1,
-  "3c4b2c": 1,
-  "92999f": 1,
-  "1b1f20": 1,
-  "303538": 1,
-  "e9f6c0": 1,
-  "a5b77b": 1,
-  "858d92": 2,
-  "161a0d": 1,
-  "e3ff82": 1,
-  "171a1c": 2,
-  "30363a": 1,
-  "d5d9db": 1,
-  "697a42": 1,
-  "e8f5c2": 1,
-  "2a1718": 1,
-  "583031": 1,
-  "f0a4a4": 1,
-  "101314": 6,
-  "2c3235": 1,
-  "9ba2a6": 1,
-  "242c1b": 1,
-  "65783b": 1,
-  "e4f5b6": 1,
-  "d8e9a6": 1,
-  "1c2022": 1,
-  "c5d4a1": 1,
-  "bbd77b": 1,
-  "e5ff9a": 1,
-  "2c3820": 1,
-  "d9ef9d": 1,
-  "2a3033": 2,
-  "111416": 2,
-  "879097": 1,
-  "c5cbd0": 1,
-  "151819": 1,
-  "778087": 1,
-  "292f31": 1,
-  "15191a": 1,
-  "101213": 1,
-  "52623b": 1,
-  "6f787e": 1,
-  "293220": 1,
-  "d9eea0": 1,
-  "eef0ee": 1,
-  "7e878d": 1,
-  "aebd8c": 1,
-  "252a2b": 1,
-  "34412a": 1,
-  "1a2115": 1,
-  "c8e68b": 1,
-  "29371d": 1,
-  "778f48": 1,
-  "303638": 5,
-  "1b2117": 1,
-  "c7e77b": 1,
-  "e8ece8": 1,
-  "000a": 1,
-  "0007": 1,
-  "9ba2a5": 1,
-  "171b1d": 3,
-  "e7eae9": 2,
-  "dce2dd": 1,
-  "959da0": 1,
-  "d5ed9b": 1,
-  "222a1a": 1,
-  "2d3435": 1,
-  "141819": 2,
-  "7d8788": 1,
-  "353b3d": 1,
-  "aaa": 1,
-  "607b35": 1,
-  "e6f7b8": 1,
-  "ce7c7c": 1,
-  "899196": 3,
-  "3b432e": 1,
-  "1a2015": 1,
-  "b5c79a": 1,
-  "2a3032": 1,
-  "121617": 1,
-  "242d1b": 2,
-  "d4ec93": 1,
-  "818a8e": 1,
-  "aab0b0": 1,
-  "dce5ce": 1,
-  "252b2b": 1,
-  "8c9697": 1,
-  "131718": 1,
-  "c3c9c6": 1,
-  "171d17": 1,
-  "39442c": 1,
-  "c6df8b": 1,
-  "858e91": 1,
-  "d5ec96": 1,
-  "8b9495": 1,
-  "e4efca": 1,
-  "171b0d": 1,
-  "0008": 2,
-  "0009": 2,
-  "15190d": 1,
-  "20271a": 1,
-  "343d2b": 1,
-  "111514": 1,
-  "000b": 1,
-  "e3e9dc": 1,
-  "222b1a": 1,
-  "2b3330": 1,
-  "111615": 1,
-  "808b88": 1,
-  "303936": 1,
-  "171d1b": 1,
-  "aab5ae": 1,
-  "242d28": 1,
-  "9ca99d": 1,
-  "728d46": 1,
-  "26321d": 1,
-  "e2f4b6": 1,
-  "3a4a28": 1,
-  "e1f3b1": 1,
-  "222a1d": 1,
-  "cbe69b": 1,
-  "384238": 1,
-  "20271d": 1,
-  "d7e9b3": 1
-};
+const CORE_THEME_COLORS = { background:"#090a0b", surface:"#111315", raised:"#171a1d", border:"#303538", muted:"#858b92", text:"#e9eaec", accent:"#d7f36a", accentDeep:"#697a42", danger:"#e77979", overlay:"#000a" };
+const WINTER_THEME_COLORS = { background:"#f5faff", surface:"#ffffff", raised:"#edf6ff", border:"#d7e9f8", muted:"#7892a8", text:"#19364f", accent:"#91d4fb", accentDeep:"#5caee5", danger:"#df8294", overlay:"#24445d55" };
 type ThemeMode = "original" | "winter" | "custom";
-function winterizeColor(hex:string){
- const raw=hex.replace("#","");
- let r=0,g=0,b=0,alpha="";
- if(raw.length===3||raw.length===4){r=parseInt(raw[0]+raw[0],16);g=parseInt(raw[1]+raw[1],16);b=parseInt(raw[2]+raw[2],16);if(raw.length===4)alpha=raw[3]+raw[3];}
- else {r=parseInt(raw.slice(0,2),16);g=parseInt(raw.slice(2,4),16);b=parseInt(raw.slice(4,6),16);if(raw.length===8)alpha=raw.slice(6,8);}
- r/=255;g/=255;b/=255;
- const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
- let h=0,s=0,l=(max+min)/2;
- if(d){s=d/(1-Math.abs(2*l-1));if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;}
- if(s<.16){h=210;s=Math.min(.28,s+.14);}
- else if(h>=35&&h<=155){h=205;s=Math.min(.72,Math.max(.25,s*.82+.12));l=Math.min(.88,Math.max(.16,l+(l<.45?.035:-.015)));}
- else if(h>=155&&h<=285){h=(h+205)/2;s=Math.min(.68,s);}
- const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
- let rr=0,gg=0,bb=0;
- if(h<60){rr=c;gg=x;}else if(h<120){rr=x;gg=c;}else if(h<180){gg=c;bb=x;}else if(h<240){gg=x;bb=c;}else if(h<300){rr=x;bb=c;}else{rr=c;bb=x;}
- const out=[rr,gg,bb].map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");
- return "#"+out+alpha;
-}
-function loadCustomThemeColors():Record<string,string>{
- try{const saved=JSON.parse(localStorage.getItem("lms-custom-theme-colors")||"{}");return {...BASE_THEME_COLORS,...(saved&&typeof saved==="object"?saved:{})};}catch{return {...BASE_THEME_COLORS};}
-}
-
+function loadCustomThemeColors():Record<string,string>{try{const saved=JSON.parse(localStorage.getItem("lms-custom-theme-colors")||"{}");return {...CORE_THEME_COLORS,...(saved&&typeof saved==="object"?saved:{})};}catch{return {...CORE_THEME_COLORS};}}
+function hexLightness(hex:string){const raw=hex.replace("#","");let r=0,g=0,b=0;if(raw.length===3||raw.length===4){r=parseInt(raw[0]+raw[0],16);g=parseInt(raw[1]+raw[1],16);b=parseInt(raw[2]+raw[2],16);}else{r=parseInt(raw.slice(0,2),16);g=parseInt(raw.slice(2,4),16);b=parseInt(raw.slice(4,6),16);}const v=[r,g,b].map(n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
+function themeRole(hex:string){const raw=hex.replace("#","");if((raw.length===4||raw.length===8)&&parseInt(raw.slice(0,2),16)===0&&parseInt(raw.slice(2,4),16)===0&&parseInt(raw.slice(4,6),16)===0)return "overlay";const short=raw.length<=4;const r=parseInt(short?raw[0]+raw[0]:raw.slice(0,2),16),g=parseInt(short?raw[1]+raw[1]:raw.slice(2,4),16),b=parseInt(short?raw[2]+raw[2]:raw.slice(4,6),16);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0;if(d){s=d/max;if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;}const l=hexLightness(hex);if(s>.18&&(h<32||h>335))return "danger";if(s>.14&&h>=32&&h<=155)return l<.30?"accentDeep":"accent";if(l<.035)return "background";if(l<.12)return "surface";if(l<.22)return "raised";if(l<.38)return "border";if(l<.68)return "muted";return "text";}
+function deriveThemePalette(core:Record<string,string>):Record<string,string>{return Object.fromEntries(Object.entries(BASE_THEME_COLORS).map(([key,original])=>{const role=themeRole(original);if(role==="overlay")return [`--palette-${key}`,core.overlay];const delta=hexLightness(original)-hexLightness(CORE_THEME_COLORS[role as keyof typeof CORE_THEME_COLORS]);if(Math.abs(delta)<.025)return [`--palette-${key}`,`var(--theme-${role})`];const amount=Math.min(46,Math.round(Math.abs(delta)*100*1.12));return [`--palette-${key}`,`color-mix(in srgb, var(--theme-${role}) ${100-amount}%, ${delta>0?"white":"black"} ${amount}%)`];}));}
 function App(){
- const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState(""),[sidebarWidth,setSidebarWidth]=useState(()=>{const saved=Number(localStorage.getItem("lms-sidebar-width"));return Number.isFinite(saved)&&saved>=200&&saved<=420?saved:248;}),[sidebarResizing,setSidebarResizing]=useState(false),[themeMode,setThemeMode]=useState<ThemeMode>(()=>{const saved=localStorage.getItem("lms-theme-mode");return saved==="winter"||saved==="custom"?saved:"original";}),[customThemeColors,setCustomThemeColors]=useState<Record<string,string>>(loadCustomThemeColors),[themeSearch,setThemeSearch]=useState("");
+ const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState(""),[sidebarWidth,setSidebarWidth]=useState(()=>{const saved=Number(localStorage.getItem("lms-sidebar-width"));return Number.isFinite(saved)&&saved>=200&&saved<=420?saved:248;}),[sidebarResizing,setSidebarResizing]=useState(false),[themeMode,setThemeMode]=useState<ThemeMode>(()=>{const saved=localStorage.getItem("lms-theme-mode");return saved==="winter"||saved==="custom"?saved:"original";}),[customThemeColors,setCustomThemeColors]=useState<Record<string,string>>(loadCustomThemeColors);
  const fileRef=useRef<HTMLInputElement>(null);
  useLmsPersistence(data);
  useEffect(()=>{localStorage.setItem("lms-theme-mode",themeMode);},[themeMode]);
  useEffect(()=>{localStorage.setItem("lms-custom-theme-colors",JSON.stringify(customThemeColors));},[customThemeColors]);
- const themeColors=themeMode==="original"?BASE_THEME_COLORS:themeMode==="winter"?Object.fromEntries(Object.entries(BASE_THEME_COLORS).map(([key,value])=>[key,winterizeColor(value)])):customThemeColors;
- const themeStyle=Object.fromEntries(Object.entries(themeColors).map(([key,value])=>[`--palette-${key}`,value])) as React.CSSProperties;
- useEffect(()=>{Object.entries(themeColors).forEach(([key,value])=>document.documentElement.style.setProperty(`--palette-${key}`,value));},[themeMode,customThemeColors]);
+ const themeColors=themeMode==="original"?CORE_THEME_COLORS:themeMode==="winter"?WINTER_THEME_COLORS:customThemeColors;
+ const themeStyle={...Object.fromEntries(Object.entries(themeColors).map(([key,value])=>[`--theme-${key}`,value])),...deriveThemePalette(themeColors)} as React.CSSProperties;
+ useEffect(()=>{Object.entries(themeStyle).forEach(([key,value])=>document.documentElement.style.setProperty(key,String(value)));},[themeMode,customThemeColors]);
  const updateThemeColor=(key:string,value:string)=>{setCustomThemeColors(colors=>({...colors,[key]:value}));setThemeMode("custom");};
- const resetCustomTheme=()=>{setCustomThemeColors({...BASE_THEME_COLORS});setThemeMode("custom");notify("Custom palette reset to the original colours");};
+ const resetCustomTheme=()=>{setCustomThemeColors({...CORE_THEME_COLORS});setThemeMode("custom");notify("Custom palette reset to the original colours");};
  useEffect(()=>{if(!sidebarResizing)localStorage.setItem("lms-sidebar-width",String(sidebarWidth));},[sidebarWidth,sidebarResizing]);
  const resizeSidebar=(event:React.PointerEvent<HTMLDivElement>)=>{if(!sidebarResizing)return;const next=sidebarSide==="left"?event.clientX:window.innerWidth-event.clientX;setSidebarWidth(Math.max(200,Math.min(420,next)));};
  const finishSidebarResize=(event:React.PointerEvent<HTMLDivElement>)=>{if(!sidebarResizing)return;setSidebarResizing(false);event.currentTarget.releasePointerCapture?.(event.pointerId);localStorage.setItem("lms-sidebar-width",String(sidebarWidth));};
@@ -395,16 +229,15 @@ function App(){
    {modal==="user"&&<><div className="form-grid"><label className="field"><span>Employee name *</span><input value={form.userName||""} onChange={e=>setForm(f=>({...f,userName:e.target.value}))} placeholder="Full name"/></label><label className="field"><span>Phone number</span><input value={form.userPhone||""} onChange={e=>setForm(f=>({...f,userPhone:e.target.value}))} placeholder="+91..."/></label><label className="field"><span>Username</span><input value={form.username||""} onChange={e=>setForm(f=>({...f,username:e.target.value}))} placeholder="Login username"/></label><label className="field"><span>Role</span><select value={form.role||"Sales"} onChange={e=>setForm(f=>({...f,role:e.target.value}))}><option>Sales</option><option>Admin</option><option>Manager</option></select></label></div><p className="hint-box">This MVP stores team profiles locally. Login credentials and server-enforced permissions require the authentication/backend phase.</p><div className="modal-actions"><button className="button secondary" onClick={modalClose}>Cancel</button><button className="button primary" onClick={saveUser}>Save user</button></div></>}
    {modal==="users"&&ws&&<><div className="users-list">{ws.users.map(u=><div className="user-row" key={u.id}><span className="avatar">{initials(u.name)}</span><span><b>{u.name}</b><small>{u.username} · {u.role}</small></span><button className="icon-btn" onClick={()=>{setEditingId(u.id);setForm({userName:u.name,userPhone:u.phone,username:u.username,role:u.role});setModal("user")}}>Edit</button><button className="icon-btn danger-icon" onClick={()=>updateWs(w=>({...w,users:w.users.filter(x=>x.id!==u.id)}))}><Trash2 size={15}/></button></div>)}</div><div className="modal-actions split"><button className="button secondary" onClick={()=>setModal("json-users")}><Upload size={14}/> Import JSON</button><button className="button primary" onClick={()=>{setEditingId(null);setForm({});setModal("user")}}><Plus size={15}/> Add user</button></div></>}
    {modal==="settings"&&<>
-    <p className="modal-copy">Choose a preset or create a palette of your own. Colour slots are shared: changing one recolours every interface element that uses that exact colour.</p>
+    <p className="modal-copy">Choose a preset, then adjust the core colours. Related interface shades are automatically derived, so one edit updates the whole colour family while preserving depth and contrast.</p>
     <div className="theme-preset-grid">
      <button className={`theme-preset-card ${themeMode==="original"?"selected":""}`} onClick={()=>setThemeMode("original")}><span className="theme-swatch original-swatch"><i/><i/><i/></span><b>Original</b><small>Charcoal · olive · lime</small></button>
-     <button className={`theme-preset-card ${themeMode==="winter"?"selected":""}`} onClick={()=>setThemeMode("winter")}><span className="theme-swatch winter-swatch"><i/><i/><i/></span><b>Winter</b><small>Snow · ice · midnight blue</small></button>
-     <button className={`theme-preset-card ${themeMode==="custom"?"selected":""}`} onClick={()=>setThemeMode("custom")}><span className="theme-swatch custom-swatch"><i/><i/><i/></span><b>Custom</b><small>Your own colour system</small></button>
+     <button className={`theme-preset-card ${themeMode==="winter"?"selected":""}`} onClick={()=>setThemeMode("winter")}><span className="theme-swatch winter-swatch"><i/><i/><i/></span><b>Snowfall</b><small>Snow white · ice blue · navy</small></button>
+     <button className={`theme-preset-card ${themeMode==="custom"?"selected":""}`} onClick={()=>setThemeMode("custom")}><span className="theme-swatch custom-swatch"><i/><i/><i/></span><b>Custom</b><small>Your own core palette</small></button>
     </div>
-    <div className="theme-editor-heading"><div><b>Colour editor</b><small>{Object.keys(BASE_THEME_COLORS).length} shared colour slots · changes apply instantly</small></div><button className="text-action" onClick={resetCustomTheme}>Reset custom palette</button></div>
-    <input className="theme-search" value={themeSearch} onChange={e=>setThemeSearch(e.target.value)} placeholder="Find a colour by hex value..."/>
-    <div className="theme-colour-grid">{Object.entries(BASE_THEME_COLORS).filter(([key])=>!themeSearch||key.includes(themeSearch.toLowerCase().replace("#",""))).map(([key,original])=>{const current=themeColors[key]||original;const picker=current.length===4?"#"+current[1]+current[1]+current[2]+current[2]+current[3]+current[3]:current.length===5?"#"+current[1]+current[1]+current[2]+current[2]+current[3]+current[3]:current.length===9?current.slice(0,7):current;return <label className="theme-colour-item" key={key}><input type="color" value={picker} onChange={e=>{const alpha=current.length===9?current.slice(7):current.length===5?current[4].repeat(2):"";updateThemeColor(key,e.target.value+alpha)}}/><span><b>{original.toUpperCase()}</b><small>{THEME_COLOR_USAGE[key]||1} use{(THEME_COLOR_USAGE[key]||1)===1?"":"s"}</small></span></label>})}</div>
-    <p className="theme-editor-note">Tip: identical colours are grouped into one slot. If multiple components share a colour, they will always update together.</p>
+    <div className="theme-editor-heading"><div><b>Core colours</b><small>10 controls · related shades update automatically</small></div><button className="text-action" onClick={resetCustomTheme}>Reset palette</button></div>
+    <div className="theme-colour-grid core-theme-grid">{Object.keys(CORE_THEME_COLORS).map(key=>{const current=themeColors[key]||CORE_THEME_COLORS[key as keyof typeof CORE_THEME_COLORS];const picker=current.length===4?"#"+current[1]+current[1]+current[2]+current[2]+current[3]+current[3]:current.length===5?"#"+current[1]+current[1]+current[2]+current[2]+current[3]+current[3]:current.length===9?current.slice(0,7):current;return <label className="theme-colour-item" key={key}><input type="color" value={picker} onChange={e=>{const alpha=current.length===9?current.slice(7):current.length===5?current[4].repeat(2):"";updateThemeColor(key,e.target.value+alpha)}}/><span><b>{key.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase())}</b><small>{current.toUpperCase()}</small></span></label>})}</div>
+    <p className="theme-editor-note">Background, surfaces, text, accents and danger colours each control a family of related shades. Lighter and darker variants are generated automatically.</p>
     <div className="divider"/>
     <p className="modal-copy">LMS is running in local prototype mode. Your workspaces, leads and settings are saved in this browser.</p>
     <button className="button secondary" onClick={()=>{if(confirm("Reset all local data to the demo workspace?")){setData(starter);notify("Demo data restored");modalClose()}}}>Reset demo data</button>
