@@ -146,3 +146,13 @@
 .lead-pagination .button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .metric-card,.panel{contain:layout paint}
 @media(max-width:760px){.lead-pagination{align-items:stretch;flex-direction:column}.lead-pagination>div{display:grid;grid-template-columns:1fr 1fr}.lead-pagination .button{width:100%}}
+
+/* GH-06: accessible application-level recovery screen. */
+.app-error-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--theme-background);color:var(--theme-text)}
+.app-error-card{width:min(100%,480px);padding:30px;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-surface);box-shadow:0 24px 80px #0005}
+.app-error-eyebrow{color:var(--theme-accent);font-size:10px;font-weight:800;letter-spacing:.16em}
+.app-error-card h1{margin:14px 0 8px;font-size:25px}
+.app-error-card p{color:var(--theme-muted);font-size:13px;line-height:1.7}
+.app-error-card code{display:inline-block;margin-top:10px;padding:6px 9px;border-radius:6px;background:var(--theme-raised);color:var(--theme-muted);font-size:10px}
+.app-error-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media(max-width:520px){.app-error-card{padding:22px}.app-error-actions{display:grid}.app-error-actions .button{width:100%}}
