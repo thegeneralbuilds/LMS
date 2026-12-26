@@ -49,6 +49,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const refresh = () => {
+      if (!readConfig()) void client?.auth.signOut();
       setConfig(readConfig());
       setSession(null);
       setLoading(true);
