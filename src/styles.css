@@ -90,10 +90,10 @@
 }
 .app-shell .nav-item.active,
 .app-shell .nav-item:hover {
-  color: var(--theme-accentDeep) !important;
-  -webkit-text-fill-color: var(--theme-accentDeep);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
 }
 .app-shell .nav-item.active > svg,
 .app-shell .nav-item:hover > svg {
-  color: var(--theme-accentDeep) !important;
+  color: #ffffff !important;
 }
