@@ -1,8 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const root = process.cwd();
-const dist = join(root, "dist");
+const dist = join(process.cwd(), "dist");
 const requiredFiles = [
   "index.html",
   "manifest.webmanifest",
@@ -12,36 +11,37 @@ const requiredFiles = [
   "lms-icon-512.png",
 ];
 
-const fail = (message) => {
-  console.error(`Build verification failed: ${message}`);
-  process.exitCode = 1;
-};
-
+const failures = [];
 for (const file of requiredFiles) {
   try {
     await access(join(dist, file));
   } catch {
-    fail(`missing dist/${file}`);
+    failures.push(\`missing dist/\${file}\`);
   }
 }
 
-if (process.exitCode) process.exit(process.exitCode);
+if (failures.length) {
+  console.error("Build verification failed:", failures.join("; "));
+  process.exit(1);
+}
 
 const html = await readFile(join(dist, "index.html"), "utf8");
-if (!html.includes('<div id="root"></div>')) fail("application root element is missing");
-if (!/assets\\/[^"]+\\.js/.test(html)) fail("built JavaScript entry is not referenced from index.html");
-if (!/assets\\/[^"]+\\.css/.test(html)) fail("built CSS asset is not referenced from index.html");
+if (!html.includes('<div id="root"></div>')) failures.push("application root element is missing");
+if (!/assets\/[^"]+\.js/.test(html)) failures.push("built JavaScript entry is not referenced from index.html");
+if (!/assets\/[^"]+\.css/.test(html)) failures.push("built CSS asset is not referenced from index.html");
 
 const manifest = JSON.parse(await readFile(join(dist, "manifest.webmanifest"), "utf8"));
 if (!manifest.name || !manifest.start_url || !Array.isArray(manifest.icons) || manifest.icons.length < 2) {
-  fail("web app manifest is incomplete");
+  failures.push("web app manifest is incomplete");
 }
 
 const serviceWorker = await readFile(join(dist, "sw.js"), "utf8");
 if (!serviceWorker.includes("addEventListener") || !serviceWorker.includes("fetch")) {
-  fail("service worker does not contain expected lifecycle/fetch handlers");
+  failures.push("service worker does not contain expected lifecycle/fetch handlers");
 }
 
-if (!process.exitCode) {
-  console.log("Production artifact smoke test passed.");
+if (failures.length) {
+  console.error("Build verification failed:", failures.join("; "));
+  process.exit(1);
 }
+console.log("Production artifact smoke test passed.");
