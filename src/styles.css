@@ -46,3 +46,11 @@
 @media(max-width:760px){.channel-switcher{align-items:flex-start;flex-direction:column}.channel-tabs{width:100%}.channel-tabs .channel-tab{flex:1;justify-content:center}.pitch-channel-picker{align-items:flex-start;flex-direction:column}.pitch-channel-picker .channel-tabs{width:100%}.pitch-editor-head{flex-wrap:wrap}.pitch-channel-badge{order:0}.pitch-editor-head input{min-width:90px}}
 
 .pitch-channel-select{height:30px;max-width:110px;padding:0 7px;border:1px solid #384238;border-radius:6px;background:#20271d;color:#d7e9b3;font-size:9px}
+
+/* Desktop sidebar resize handle */
+.sidebar-resizer{display:block;position:relative;z-index:31;flex:0 0 6px;width:6px;margin:0 -3px;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+.sidebar-resizer::after{content:"";position:absolute;top:0;bottom:0;left:2px;width:2px;background:transparent;transition:background .15s}
+.sidebar-resizer:hover::after,.sidebar-resizer:focus-visible::after,.sidebar-resizer.is-resizing::after{background:var(--accent)}
+.sidebar-resizer.is-resizing{cursor:col-resize}
+.app-shell:has(.sidebar-resizer.is-resizing){cursor:col-resize;user-select:none}
+@media(max-width:760px){.sidebar-resizer{display:none}}
