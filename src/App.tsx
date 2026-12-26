@@ -8,7 +8,8 @@ import { initials, resolvePitch } from "./lib/lead-utils";
 import { Metric } from "./components/shared/Metric";
 import { useLmsPersistence } from "./hooks/useLmsPersistence";
 import { selectVisibleLeads } from "./features/leads/selectors";
-import { navItems } from "./config/navigation";
+import { AppSidebar } from "./components/layout/AppSidebar";
+import { MobileQuickActions } from "./components/layout/MobileQuickActions";
 function App(){
  const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
@@ -32,11 +33,10 @@ function App(){
  const modalClose=()=>{setModal("");setEditingId(null);setForm({});};
  const sidebarContent=<><div className="brand"><div className="brand-mark">L</div><div><b>LMS</b><small>SALES OPERATIONS</small></div><button className="icon-btn collapse" onClick={()=>setSidebar(false)} title="Close sidebar"><ChevronLeft size={17}/></button></div><div className="nav-label">WORKSPACE</div><nav>{navItems.map(([label,Icon])=><button key={label} className={`nav-item ${page===label?"active":""}`} onClick={()=>{setPage(label);setMobileOpen(false)}}><Icon size={17}/><span>{label}</span>{label==="Leads"&&<span className="nav-count">02</span>}</button>)}</nav><div className="sidebar-bottom"><div className="workspace-mini"><div className="avatar">PS</div><div><b>Personal workspace</b><small>Owner account</small></div><MoreHorizontal size={16}/></div><div className="sidebar-links"><button onClick={()=>setModal("settings")}><Settings2 size={16}/> Settings</button><button onClick={()=>notify("Help centre coming soon")}><CircleHelp size={16}/> Help</button></div><div className="sidebar-foot">LOCAL MVP · DATA STAYS IN THIS BROWSER</div></div></>;
  return <div className={`app-shell ${sidebarSide==="right"?"side-right":""}`}>
-  {sidebar&&<aside className={`sidebar ${mobileOpen?"mobile-open":""}`}>{sidebarContent}</aside>}
+  {sidebar&&<aside className={`sidebar ${mobileOpen?"mobile-open":""}`}><AppSidebar page={page} setPage={setPage} setSidebar={setSidebar} setMobileOpen={setMobileOpen} setModal={setModal} notify={notify} /></aside>}
   {mobileOpen&&<button className="mobile-scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
   <main className="main-area">
    <header className="topbar"><div className="topbar-left">{!sidebar&&<button className="icon-btn" onClick={()=>setSidebar(true)} title="Open sidebar"><Menu size={19}/></button>}<button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={19}/></button><div className="breadcrumb">LMS <ChevronRight size={13}/><span>{page}</span></div></div><div className="topbar-actions"><span className="status-dot"/> <span className="saved-label">All changes saved</span><button className="icon-btn" onClick={()=>setSidebarSide(s=>s==="left"?"right":"left")} title="Move sidebar"><ArrowLeftRight size={17}/></button><button className="icon-btn" onClick={()=>notify("You're all caught up")}><Bell size={17}/></button><div className="avatar small">PS</div></div></header>
-   <div className="page-wrap">
     {page==="Workspace"&&<><div className="page-heading"><div><div className="eyebrow">SALES ENVIRONMENT</div><h1>Workspace</h1><p>Configure your sales engine and manage every prospect.</p></div><button className="button secondary" onClick={addWorkspace}><Plus size={16}/> New workspace</button></div>
      <section className="workspace-switcher"><div className="section-kicker">YOUR WORKSPACES</div><div className="workspace-tabs">{data.workspaces.map(w=><button key={w.id} className={w.id===data.activeId?"workspace-tab selected": "workspace-tab"} onClick={()=>setData(d=>({...d,activeId:w.id}))}>{w.name}</button>)}<button className="add-workspace" onClick={addWorkspace}><Plus size={16}/></button></div></section>
      {!ws?<div className="empty-workspace"><div className="empty-icon"><FolderKanban/></div><h2>Create your first workspace</h2><p>Each workspace is an independent sales engine with its own fields, pipeline and pitches.</p><button className="button primary" onClick={addWorkspace}><Plus size={16}/> Create workspace</button></div>:<>
@@ -67,13 +67,4 @@ function App(){
       <button onClick={()=>{setMobileToolsOpen(false);setModal("json-leads")}}><Upload size={16}/> Import JSON</button>
       <button onClick={()=>{setMobileToolsOpen(false);setModal("pitches")}}><MessageCircle size={16}/> Customise pitches</button>
       <button onClick={()=>{setMobileToolsOpen(false);setPage("Dashboard")}}><BarChart3 size={16}/> Dashboard</button>
-    </div>}
-    <button className={`mobile-quick-trigger ${mobileToolsOpen?"is-open":""}`} onClick={()=>setMobileToolsOpen(v=>!v)} aria-label={mobileToolsOpen?"Close quick actions":"Open quick actions"} aria-expanded={mobileToolsOpen}>
-      {mobileToolsOpen?<X size={21}/>:<Sparkles size={21}/>}
-    </button>
-  </div>
-  {toast&&<div className="toast"><Check size={15}/>{toast}</div>}
- </div>;
-}
-
-export default App;
+   <MobileQuickActions open={mobileToolsOpen} setOpen={setMobileToolsOpen} openLead={() => openLead()} setModal={setModal} setPage={setPage} />
