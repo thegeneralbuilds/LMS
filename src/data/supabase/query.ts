@@ -15,10 +15,10 @@ export async function executeSupabaseQuery<T>(
   let result: SupabaseResult<T>;
   try {
     result = await query;
-  } catch (error) {
+  } catch (error) {\n    logLmsError("SUPABASE_QUERY_REJECTED", error, { operation });
     throw new LmsDataError("QUERY_FAILED", `Supabase operation failed: ${operation}.`, error);
   }
-  if (result.error) {
+  if (result.error) {\n    logLmsError("SUPABASE_QUERY_ERROR", result.error, { operation, code: result.error.code });
     const detail = result.error.code ? ` (${result.error.code})` : "";
     throw new LmsDataError("QUERY_FAILED", `Supabase operation failed: ${operation}${detail}: ${result.error.message}`, result.error);
   }
