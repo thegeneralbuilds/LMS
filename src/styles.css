@@ -46,11 +46,3 @@
 @media(max-width:760px){.channel-switcher{align-items:flex-start;flex-direction:column}.channel-tabs{width:100%}.channel-tabs .channel-tab{flex:1;justify-content:center}.pitch-channel-picker{align-items:flex-start;flex-direction:column}.pitch-channel-picker .channel-tabs{width:100%}.pitch-editor-head{flex-wrap:wrap}.pitch-channel-badge{order:0}.pitch-editor-head input{min-width:90px}}
 
 .pitch-channel-select{height:30px;max-width:110px;padding:0 7px;border:1px solid #384238;border-radius:6px;background:#20271d;color:#d7e9b3;font-size:9px}
-
-/* Progressive Web App install action */
-.install-app-button { min-height: 34px; padding: 0 11px; white-space: nowrap; }
-.install-app-button:disabled { opacity: .7; cursor: default; }
-@media (max-width: 640px) {
-  .install-app-button { min-width: 34px; width: 34px; padding: 0; }
-  .install-app-button span { display: none; }
-}
