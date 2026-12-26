@@ -3,11 +3,16 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
-if ("serviceWorker" in navigator) {
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((error) => {
-      console.error("LMS service worker registration failed:", error);
-    });
+    const appBaseUrl = new URL(import.meta.env.BASE_URL, window.location.href);
+    const serviceWorkerUrl = new URL("sw.js", appBaseUrl);
+
+    navigator.serviceWorker
+      .register(serviceWorkerUrl, { scope: appBaseUrl.pathname })
+      .catch((error) => {
+        console.error("LMS service worker registration failed:", error);
+      });
   });
 }
 
