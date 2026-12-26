@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { logLmsError } from "../lib/logger";
+import { logLmsError } from "../../lib/logger";
 
 type Props = { children: ReactNode };
 type State = { failed: boolean; errorId: string };

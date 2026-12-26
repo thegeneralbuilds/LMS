@@ -156,3 +156,22 @@
 .app-error-card code{display:inline-block;margin-top:10px;padding:6px 9px;border-radius:6px;background:var(--theme-raised);color:var(--theme-muted);font-size:10px}
 .app-error-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 @media(max-width:520px){.app-error-card{padding:22px}.app-error-actions{display:grid}.app-error-actions .button{width:100%}}
+
+/* GH-07: keyboard visibility, reduced motion, and bounded tabular views. */
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.table-wrap tbody tr[role="button"]{cursor:pointer}
+.table-wrap tbody tr[role="button"]:focus-visible,
+.list-row:focus-visible,
+.lead-card-main:focus-visible,
+.button:focus-visible,
+.icon-btn:focus-visible,
+.nav-item:focus-visible,
+.sidebar-resizer:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+.lead-pagination{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:760px){
+  .table-wrap{border-radius:8px}
+  .table-wrap table{min-width:640px}
+}
