@@ -1,9 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { AppData } from "../types/domain";
 import { getLmsRepository, LmsDataError } from "../data/repositories";
 
 export function useLmsPersistence(data: AppData) {
+  const initialData = useRef(data);
+
   useEffect(() => {
+    // Do not write the bootstrap fallback over a malformed legacy snapshot.
+    // The first intentional state change is the first persisted update.
+    if (data === initialData.current) return;
+
     // Coalesce rapid UI edits into one storage write.
     const timer = window.setTimeout(() => {
       try {
