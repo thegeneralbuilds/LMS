@@ -174,7 +174,7 @@ function App(){
  useLmsPersistence(data);
  useEffect(()=>{localStorage.setItem("lms-theme-mode",themeMode);},[themeMode]);
  useEffect(()=>{localStorage.setItem("lms-custom-theme-colors",JSON.stringify(customThemeColors));},[customThemeColors]);
- const themeColors=themeMode==="original"?CORE_THEME_COLORS:themeMode==="winter"?WINTER_THEME_COLORS:customThemeColors;
+ const themeColors:Record<string,string>=themeMode==="original"?CORE_THEME_COLORS:themeMode==="winter"?WINTER_THEME_COLORS:customThemeColors;
  const themeStyle={...Object.fromEntries(Object.entries(themeColors).map(([key,value])=>[`--theme-${key}`,value])),...deriveThemePalette(themeColors)} as React.CSSProperties;
  useEffect(()=>{Object.entries(themeStyle).forEach(([key,value])=>document.documentElement.style.setProperty(key,String(value)));},[themeMode,customThemeColors]);
  const updateThemeColor=(key:string,value:string)=>{setCustomThemeColors(colors=>({...colors,[key]:value}));setThemeMode("custom");};
