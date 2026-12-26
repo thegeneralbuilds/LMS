@@ -22,6 +22,18 @@ export function createLmsSupabaseClient(config: SupabaseConfig): SupabaseClient 
   return cachedClient;
 }
 
+export function getConfiguredLmsSupabaseClient(): SupabaseClient | null {
+  try {
+    const raw = localStorage.getItem("lms-supabase-config");
+    if (!raw) return null;
+    const config = JSON.parse(raw) as SupabaseConfig;
+    if (!config.url?.trim() || !config.publishableKey?.trim()) return null;
+    return createLmsSupabaseClient(config);
+  } catch {
+    return null;
+  }
+}
+
 export async function testSupabaseConnection(
   config: SupabaseConfig,
 ): Promise<{ ok: boolean; message: string }> {
@@ -31,8 +43,18 @@ export async function testSupabaseConnection(
     return { ok: false, message: "Enter a valid Supabase project URL (https://your-project.supabase.co)." };
   }
   if (!key) return { ok: false, message: "Enter a Supabase publishable key or legacy anon key." };
-  if (key.startsWith("sb_secret_") || key.startsWith("eyJ") && key.length > 500) {
-    return { ok: false, message: "This looks like a secret/service-role key. Use a publishable key or legacy anon key instead." };
+  if (key.startsWith("sb_secret_")) {
+    return { ok: false, message: "Secret keys cannot be used in the browser. Use a publishable key or legacy anon key." };
+  }
+  if (key.startsWith("eyJ")) {
+    try {
+      const payload = JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload.role === "service_role") {
+        return { ok: false, message: "This is a service_role key. It bypasses Row Level Security and must never be used in the browser." };
+      }
+    } catch {
+      return { ok: false, message: "The legacy API key does not look like a valid JWT. Check the value you copied." };
+    }
   }
   try {
     const response = await fetch(`${url}/auth/v1/settings`, {
