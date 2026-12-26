@@ -1,5 +1,6 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import { LmsDataError } from "../repositories/contracts";
+import { logLmsError } from "../../lib/logger";
 
 type SupabaseResult<T> = {
   data: T | null;
@@ -15,9 +16,11 @@ export async function executeSupabaseQuery<T>(
   try {
     result = await query;
   } catch (error) {
+    logLmsError("SUPABASE_QUERY_REJECTED", error, { operation });
     throw new LmsDataError("QUERY_FAILED", `Supabase operation failed: ${operation}.`, error);
   }
   if (result.error) {
+    logLmsError("SUPABASE_QUERY_ERROR", result.error, { operation, code: result.error.code });
     const detail = result.error.code ? ` (${result.error.code})` : "";
     throw new LmsDataError("QUERY_FAILED", `Supabase operation failed: ${operation}${detail}: ${result.error.message}`, result.error);
   }
