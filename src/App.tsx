@@ -1,24 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Columns3, Download, Filter, FolderKanban, Inbox, LayoutDashboard, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Trash2, Upload, Users, X, Zap } from "lucide-react";
-
-type Attribute={id:string;name:string;type:"text"|"phone"|"email"|"number"};
-type Status={id:string;name:string;values:string[];ordered:boolean};
-type Channel="whatsapp"|"email";
-type Pitch={id:string;name:string;channel?:Channel;message:string;subject?:string;enabled:boolean};
-type Lead={id:string;values:Record<string,string>;statuses:Record<string,string>;createdAt:string;archived?:boolean;source?:string};
-type TeamUser={id:string;name:string;phone:string;username:string;role:string;permissions:string[]};
-type Workspace={id:string;name:string;attributes:Attribute[];statuses:Status[];pitches:Pitch[];leads:Lead[];users:TeamUser[]};
-type AppData={workspaces:Workspace[];activeId:string|null};
-const uid=()=>Math.random().toString(36).slice(2,10);
-const starter:AppData={activeId:"ws-demo",workspaces:[{id:"ws-demo",name:"Demo Sales Engine",attributes:[{id:"a-name",name:"Name",type:"text"},{id:"a-phone",name:"Phone",type:"phone"},{id:"a-interest",name:"Interested In",type:"text"},{id:"a-location",name:"Location",type:"text"}],statuses:[{id:"s-contact",name:"Contact stage",values:["Not contacted","Contacted","Qualified","Converted"],ordered:true},{id:"s-follow",name:"Follow-up",values:["Pending","Followed up","Rejected"],ordered:false}],pitches:[{id:"p1",name:"Initial contact",message:"Hey $Name! I’m reaching out about your interest in $Interested In. Are you available for a quick conversation?",enabled:true},{id:"p2",name:"Follow-up",message:"Hi $Name, just following up on our conversation about $Interested In. Would you like me to share more details?",enabled:true},{id:"p3",name:"Closing",message:"Hey $Name! Happy to help you take the next step. Shall we get started?",enabled:true}],leads:[{id:"l1",values:{"a-name":"Aarav Sharma","a-phone":"919876543210","a-interest":"Gym management software","a-location":"Siliguri"},statuses:{"s-contact":"Qualified","s-follow":"Followed up"},createdAt:new Date().toISOString()},{id:"l2",values:{"a-name":"Maya Das","a-phone":"919876543211","a-interest":"Hotel booking system","a-location":"Darjeeling"},statuses:{"s-contact":"Contacted","s-follow":"Pending"},createdAt:new Date().toISOString()},{id:"l3",values:{"a-name":"Rohan Rai","a-phone":"919876543212","a-interest":"Gym management software","a-location":"Kurseong"},statuses:{"s-contact":"Not contacted","s-follow":"Pending"},createdAt:new Date().toISOString()}],users:[{id:"u1",name:"Priyanshu Sharma",phone:"",username:"admin",role:"Admin",permissions:["all"]},{id:"u2",name:"Alex Morgan",phone:"919800000001",username:"alex",role:"Sales",permissions:["view_leads","edit_leads"]}]}]};
-const load=():AppData=>{try{const raw=localStorage.getItem("lms-data");return raw?JSON.parse(raw):starter}catch{return starter}};
-const initials=(s:string)=>s.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
-const resolvePitch=(text:string,lead:Lead,attrs:Attribute[])=>text.replace(/\$([\w-]+(?:\s+[\w-]+)*)/g,(_,key:string)=>{const normalized=key.replace(/\s+/g,"").toLowerCase();const a=attrs.find(x=>x.name.replace(/\s+/g,"").toLowerCase()===normalized);return a?(lead.values[a.id]||""): "";}).replace(/\s+/g," ").trim();
-const navItems=[["Workspace",FolderKanban],["Dashboard",LayoutDashboard],["Sheets",Columns3],["Enquiries",Inbox],["Leads",Search]] as const;
+import type { AppData, Attribute, Channel, Lead, Status, TeamUser, Workspace } from "./types/domain";
+import { starter } from "./data/starter-data";
+import { loadInitialData } from "./data/local-storage";
+import { uid } from "./lib/id";
+import { initials, resolvePitch } from "./lib/lead-utils";
+import { Metric } from "./components/shared/Metric";
+import { useLmsPersistence } from "./hooks/useLmsPersistence";
 function App(){
- const [data,setData]=useState<AppData>(load),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
+ const [data,setData]=useState<AppData>(loadInitialData),[activeChannel,setActiveChannel]=useState<Channel>("whatsapp"),[mobileToolsOpen,setMobileToolsOpen]=useState(false),[page,setPage]=useState("Workspace"),[sidebar,setSidebar]=useState(true),[sidebarSide,setSidebarSide]=useState<"left"|"right">("left"),[mobileOpen,setMobileOpen]=useState(false),[modal,setModal]=useState(""),[selected,setSelected]=useState<Lead|null>(null),[query,setQuery]=useState(""),[sortStatus,setSortStatus]=useState(""),[sortValue,setSortValue]=useState(""),[sortMode,setSortMode]=useState<"strict"|"level">("level"),[filterStatus,setFilterStatus]=useState(""),[filterValue,setFilterValue]=useState(""),[showArchived,setShowArchived]=useState(false),[jsonText,setJsonText]=useState(""),[form,setForm]=useState<Record<string,string>>({}),[editingId,setEditingId]=useState<string|null>(null),[toast,setToast]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
- useEffect(()=>{localStorage.setItem("lms-data",JSON.stringify(data));},[data]);
+ useLmsPersistence(data);
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(""),2600);return()=>clearTimeout(t)},[toast]);
  const ws=data.workspaces.find(w=>w.id===data.activeId)||null;
  const updateWs=(fn:(w:Workspace)=>Workspace)=>setData(d=>({...d,workspaces:d.workspaces.map(w=>w.id===d.activeId?fn(w):w)}));
@@ -81,6 +73,5 @@ function App(){
   {toast&&<div className="toast"><Check size={15}/>{toast}</div>}
  </div>;
 }
-function Metric({label,value,icon}:{label:string;value:number;icon:React.ReactNode}){return <div className="metric-card"><div className="metric-icon">{icon}</div><span>{label}</span><strong>{value}</strong><small>Current workspace</small></div>}
 
 export default App;
