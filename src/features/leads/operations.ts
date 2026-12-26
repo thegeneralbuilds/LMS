@@ -76,7 +76,14 @@ export function mapImportedLead(record: unknown, workspace: Workspace, id: strin
   }
   const lead = buildLead(workspace, { values, statuses }, id, now);
   const source = findValue("source");
-  return source ? { ...lead, source } : { ...lead, source: "JSON import" };
+  const createdAt = findValue("createdAt");
+  const archived = row.archived === true || String(row.archived).toLowerCase() === "true";
+  return {
+    ...lead,
+    ...(createdAt && !Number.isNaN(Date.parse(createdAt)) ? { createdAt } : {}),
+    ...(archived ? { archived: true } : {}),
+    source: source || "JSON import",
+  };
 }
 
 export function importLeadRecords(workspace: Workspace, records: unknown[], createId: () => string) {
@@ -89,9 +96,9 @@ export function importLeadRecords(workspace: Workspace, records: unknown[], crea
   return { ...workspace, leads: [...imported, ...workspace.leads] };
 }
 
-export function serializeLeads(workspace: Workspace, includeArchived = false): string {
+export function serializeLeads(workspace: Workspace, archivedOnly = false): string {
   const rows = workspace.leads
-    .filter((lead) => includeArchived || !lead.archived)
+    .filter((lead) => archivedOnly ? Boolean(lead.archived) : !lead.archived)
     .map((lead) => ({
       id: lead.id,
       ...Object.fromEntries(workspace.attributes.map((attribute) => [attribute.name, lead.values[attribute.id] ?? ""])),
