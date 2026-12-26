@@ -1,6 +1,7 @@
 import type { AppData } from "../types/domain";
-import { starter } from "./starter-data";
+import { getLmsRepository, LMS_STORAGE_KEY } from "./repositories";
 
-export const STORAGE_KEY = "lms-data";
+export const STORAGE_KEY = LMS_STORAGE_KEY;
 
-export const loadInitialData=():AppData=>{try{const raw=localStorage.getItem("lms-data");return raw?JSON.parse(raw):starter}catch{return starter}};
+/** Backwards-compatible synchronous loader used by the current App bootstrap. */
+export const loadInitialData = (): AppData => getLmsRepository().load();
