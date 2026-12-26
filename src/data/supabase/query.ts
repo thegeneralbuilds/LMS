@@ -45,7 +45,9 @@ export async function fetchSupabasePages<T>(
     if (page.length < pageSize) return rows;
   }
 
-  if (rows.length === maxRows) {
+  // Distinguish an exact-cap result from a result that was silently truncated.
+  const overflow = await executeSupabaseQuery("pagination safety check", fetchPage(maxRows, maxRows));
+  if (overflow.length > 0) {
     throw new LmsDataError("QUERY_FAILED", `Supabase result exceeded the configured safety limit of ${maxRows} rows.`);
   }
   return rows;
