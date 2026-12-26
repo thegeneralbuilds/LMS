@@ -57,7 +57,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
       setMessage("");
     };
     window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
+    window.addEventListener("lms-supabase-config-changed", refresh);
+    return () => { window.removeEventListener("storage", refresh); window.removeEventListener("lms-supabase-config-changed", refresh); };
   }, []);
 
   useEffect(() => {
