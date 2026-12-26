@@ -16,7 +16,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker
       .register(serviceWorkerUrl, { scope: appBaseUrl.pathname })
       .catch((error) => {
-        console.error("LMS service worker registration failed:", error);
+        logLmsError("SERVICE_WORKER_REGISTRATION_FAILED", error);
       });
   });
 }
