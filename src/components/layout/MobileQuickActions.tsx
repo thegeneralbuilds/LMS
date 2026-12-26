@@ -1,8 +1,9 @@
 import { BarChart3, MessageCircle, Plus, Sparkles, Upload, X } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
 
 interface MobileQuickActionsProps {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  setOpen: Dispatch<SetStateAction<boolean>>;
   openLead: () => void;
   setModal: (modal: string) => void;
   setPage: (page: string) => void;
