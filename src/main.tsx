@@ -2,7 +2,11 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { AuthGate } from "./auth/AuthGate";
+import { AppErrorBoundary } from "./components/shared/AppErrorBoundary";
+import { installGlobalErrorHandlers, logLmsError } from "./lib/logger";
 import "./styles.css";
+
+installGlobalErrorHandlers();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -19,6 +23,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <AuthGate><App /></AuthGate>
+    <AppErrorBoundary><AuthGate><App /></AuthGate></AppErrorBoundary>
   </React.StrictMode>
 );
