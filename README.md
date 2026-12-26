@@ -21,7 +21,7 @@ LMS does not provide an in-app installation control. On supported Chromium deskt
 
 ## Build and release
 
-Use Node.js 20 or newer.
+Use Node.js 22 or newer.
 
 ```sh
 npm install
