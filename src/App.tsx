@@ -342,6 +342,7 @@ function App(){
  useEffect(()=>{localStorage.setItem("lms-custom-theme-colors",JSON.stringify(customThemeColors));},[customThemeColors]);
  const themeColors=themeMode==="original"?BASE_THEME_COLORS:themeMode==="winter"?Object.fromEntries(Object.entries(BASE_THEME_COLORS).map(([key,value])=>[key,winterizeColor(value)])):customThemeColors;
  const themeStyle=Object.fromEntries(Object.entries(themeColors).map(([key,value])=>[`--palette-${key}`,value])) as React.CSSProperties;
+ useEffect(()=>{Object.entries(themeColors).forEach(([key,value])=>document.documentElement.style.setProperty(`--palette-${key}`,value));},[themeMode,customThemeColors]);
  const updateThemeColor=(key:string,value:string)=>{setCustomThemeColors(colors=>({...colors,[key]:value}));setThemeMode("custom");};
  const resetCustomTheme=()=>{setCustomThemeColors({...BASE_THEME_COLORS});setThemeMode("custom");notify("Custom palette reset to the original colours");};
  useEffect(()=>{if(!sidebarResizing)localStorage.setItem("lms-sidebar-width",String(sidebarWidth));},[sidebarWidth,sidebarResizing]);
