@@ -1,5 +1,6 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import { LmsDataError } from "../repositories/contracts";
+import { logLmsError } from "../../lib/logger";
 
 type SupabaseResult<T> = {
   data: T | null;
