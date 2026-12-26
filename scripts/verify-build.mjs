@@ -16,7 +16,7 @@ for (const file of requiredFiles) {
   try {
     await access(join(dist, file));
   } catch {
-    failures.push(\`missing dist/\${file}\`);
+    failures.push("missing dist/" + file);
   }
 }
 
