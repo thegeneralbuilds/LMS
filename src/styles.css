@@ -78,3 +78,22 @@
 @media(max-width:760px){.theme-preset-grid{grid-template-columns:1fr 1fr}.theme-colour-grid{max-height:270px}.theme-preset-card:last-child{grid-column:1/-1}}
 
 .core-theme-grid{max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}.core-theme-grid .theme-colour-item{min-height:54px}.core-theme-grid .theme-colour-item span{flex:1}@media(max-width:760px){.core-theme-grid{grid-template-columns:1fr 1fr;max-height:none}}
+
+/* Snowfall contrast: navigation labels/icons and lead phone numbers are foreground content. */
+.app-shell .nav-label,
+.app-shell .nav-item,
+.app-shell .nav-item > svg,
+.app-shell .nav-item > span:not(.nav-count),
+.app-shell .lead-card .lead-sub {
+  color: var(--theme-text) !important;
+  -webkit-text-fill-color: var(--theme-text);
+}
+.app-shell .nav-item.active,
+.app-shell .nav-item:hover {
+  color: var(--theme-accentDeep) !important;
+  -webkit-text-fill-color: var(--theme-accentDeep);
+}
+.app-shell .nav-item.active > svg,
+.app-shell .nav-item:hover > svg {
+  color: var(--theme-accentDeep) !important;
+}
