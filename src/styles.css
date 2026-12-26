@@ -135,3 +135,14 @@
 .auth-session-bar strong{color:#e9eaec}
 .auth-session-bar button{border:1px solid #3b432e;border-radius:7px;background:#20291a;color:#d5ed9b;padding:6px 10px;font-size:10px;cursor:pointer}
 @media(max-width:600px){.auth-card{padding:23px}.auth-session-bar{justify-content:space-between;padding:8px 12px}}
+
+
+/* GH-05: bound expensive lead-card rendering and keep large workspaces responsive. */
+.lead-card{content-visibility:auto;contain-intrinsic-size:auto 230px;contain:layout paint style}
+.lead-grid{align-items:start}
+.lead-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--palette-101314);color:var(--palette-858b92);font-size:10px}
+.lead-pagination>div{display:flex;gap:8px}
+.lead-pagination .button{min-height:32px}
+.lead-pagination .button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.metric-card,.panel{contain:layout paint}
+@media(max-width:760px){.lead-pagination{align-items:stretch;flex-direction:column}.lead-pagination>div{display:grid;grid-template-columns:1fr 1fr}.lead-pagination .button{width:100%}}
