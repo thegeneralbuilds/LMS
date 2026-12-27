@@ -2,7 +2,6 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { testSupabaseConnection, type SupabaseConfig } from "./lib/supabase";
 import { Activity, Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Columns3, Download, Filter, FolderKanban, Inbox, LayoutDashboard, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Trash2, Upload, Users, X, Zap } from "lucide-react";
 import type { AppData, Attribute, Channel, Lead, Status, TeamUser, Workspace } from "./types/domain";
-import { starter } from "./data/starter-data";
 import { loadInitialData, STORAGE_KEY } from "./data/local-storage";
 import { uid } from "./lib/id";
 import { initials, resolvePitch } from "./lib/lead-utils";
@@ -291,7 +290,6 @@ function App(){
     </>}
     <div className="divider"/>
     <p className="modal-copy">LMS data is currently stored locally in this browser. Resetting demo data is separate from Supabase configuration.</p>
-    <button className="button secondary" onClick={()=>{if(confirm("Reset all local data to the demo workspace?")){setData(starter);notify("Demo data restored");modalClose()}}}>Reset demo data</button>
     <div className="modal-actions"><button className="button primary" onClick={modalClose}>Close</button></div>
    </>}
   </section></div>}
