@@ -175,3 +175,49 @@
   .table-wrap{border-radius:8px}
   .table-wrap table{min-width:640px}
 }
+
+
+/* iPhone/iOS mobile viewport and safe-area handling */
+html{min-height:100%;min-height:100dvh}
+body{min-height:100vh;min-height:100dvh}
+@media(max-width:760px){
+  .app-shell{
+    min-height:100vh;
+    min-height:100dvh;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .sidebar{
+    top:env(safe-area-inset-top,0px);
+    bottom:env(safe-area-inset-bottom,0px);
+    min-height:0;
+    padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  }
+  .topbar{top:env(safe-area-inset-top,0px)}
+  .overlay{
+    inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+    min-height:0;
+  }
+  .modal,.detail-panel{
+    height:100%;
+    max-height:100%;
+    min-height:0;
+    padding-top:calc(16px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+  .modal-head{
+    top:calc(-16px - env(safe-area-inset-top,0px));
+  }
+  .modal-actions{
+    bottom:calc(-16px - env(safe-area-inset-bottom,0px));
+    padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));
+  }
+  .auth-screen{
+    min-height:100vh;
+    min-height:100dvh;
+    padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  }
+  .mobile-quick-widget{
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  }
+}
