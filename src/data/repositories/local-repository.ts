@@ -54,11 +54,12 @@ export class LocalLmsRepository implements LmsRepository {
       if (storedData && typeof storedData === "object" && "workspaces" in storedData &&
           Array.isArray((storedData as AppData).workspaces) &&
           (storedData as AppData).workspaces.some((workspace) => workspace.id === "ws-demo")) {
+        const migratedWorkspaces = (storedData as AppData).workspaces
+          .filter((workspace) => workspace.id !== "ws-demo");
         const migrated = {
           ...validateAppData(storedData),
-          workspaces: (storedData as AppData).workspaces
-            .filter((workspace) => workspace.id !== "ws-demo"),
-          activeId: null,
+          workspaces: migratedWorkspaces,
+          activeId: migratedWorkspaces[0]?.id ?? null,
         };
         const cleanData = migrated.workspaces.length ? migrated : cloneStarter();
         this.writeEnvelope(cleanData);
