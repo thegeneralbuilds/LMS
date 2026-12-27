@@ -221,3 +221,10 @@ body{min-height:100vh;min-height:100dvh}
     bottom:calc(18px + env(safe-area-inset-bottom,0px));
   }
 }
+
+
+/* Snowfall navigation label contrast: override the base span foreground on hover/active. */
+.app-shell .nav-item:is(.active,:hover) > span:not(.nav-count){
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+}
