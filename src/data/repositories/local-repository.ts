@@ -46,6 +46,26 @@ export class LocalLmsRepository implements LmsRepository {
 
     try {
       const parsed: unknown = JSON.parse(raw);
+      // Remove the temporary seeded demo workspace from earlier builds.
+      // This migration only targets the known demo workspace ID; it does not touch unrelated workspaces.
+      const storedData = typeof parsed === "object" && parsed !== null && "version" in parsed && "data" in parsed
+        ? (parsed as Partial<StoredEnvelope>).data
+        : parsed;
+      if (storedData && typeof storedData === "object" && "workspaces" in storedData &&
+          Array.isArray((storedData as AppData).workspaces) &&
+          (storedData as AppData).workspaces.some((workspace) => workspace.id === "ws-demo")) {
+        const migrated = {
+          ...validateAppData(storedData),
+          workspaces: (storedData as AppData).workspaces
+            .filter((workspace) => workspace.id !== "ws-demo"),
+          activeId: null,
+        };
+        const cleanData = migrated.workspaces.length ? migrated : cloneStarter();
+        this.writeEnvelope(cleanData);
+        this.lastError = null;
+        return cleanData;
+      }
+
       // Version 1 envelope.
       if (typeof parsed === "object" && parsed !== null && "version" in parsed && "data" in parsed) {
         const envelope = parsed as Partial<StoredEnvelope>;
