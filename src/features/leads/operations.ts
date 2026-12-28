@@ -45,7 +45,7 @@ export function buildLead(workspace: Workspace, input: LeadInput, id: string, no
   if (!nameAttribute || !values[nameAttribute.id]) {
     throw new LeadValidationError("A lead name is required. Include a Name field in every record or add a Name attribute.");
   }
-  return { id, values, statuses, createdAt: now };
+  return { id, values, statuses, createdAt: now, activity: [{ id: id + "-created", at: now, kind: "created" }] };
 }
 
 export function upsertLead(workspace: Workspace, input: LeadInput, id: string, now?: string): Workspace {
@@ -54,7 +54,7 @@ export function upsertLead(workspace: Workspace, input: LeadInput, id: string, n
   return {
     ...workspace,
     leads: exists
-      ? workspace.leads.map((item) => item.id === id ? { ...item, values: lead.values, statuses: lead.statuses } : item)
+      ? workspace.leads.map((item) => item.id === id ? { ...item, values: lead.values, statuses: lead.statuses, activity: [...(item.activity ?? []), { id: id + "-updated-" + (now ?? new Date().toISOString()), at: now ?? new Date().toISOString(), kind: "updated" as const }].slice(-100) } : item)
       : [lead, ...workspace.leads],
   };
 }
