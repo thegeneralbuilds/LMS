@@ -11,6 +11,7 @@ interface LeadSelectionOptions {
   sortStatus: string;
   sortValue: string;
   sortMode: LeadSortMode;
+  activityChannel?: string;
 }
 
 /**
@@ -39,7 +40,7 @@ export function selectVisibleLeads({
     if (showArchived ? !lead.archived : Boolean(lead.archived)) continue;
     if (filterStatus && filterValue && lead.statuses[filterStatus] !== filterValue) continue;
 
-    if (normalizedQuery) {
+    if (activityChannel !== "all" && activityChannel !== "common") {\n      const hasChannelActivity = (lead.activity ?? []).some((event) => event.kind === "pitch_clicked" && event.channel === activityChannel);\n      const hasCommonActivity = (lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated");\n      if (!hasChannelActivity && !hasCommonActivity) continue;\n    } else if (activityChannel === "common" && !(lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated")) {\n      continue;\n    }\n\n    if (normalizedQuery) {
       const searchable = Object.values(lead.values).join("\n") + "\n" +
         Object.values(lead.statuses).join("\n") + "\n" +
         (lead.source ?? "") + "\n" + lead.id;
@@ -53,11 +54,11 @@ export function selectVisibleLeads({
     rows.push(lead);
   }
 
-  if (status && target < 0) {
+  if (!status || target < 0) {
     rows.sort((a, b) => {
       const aIndex = statusOrder?.get(a.statuses[sortStatus] || "") ?? -1;
       const bIndex = statusOrder?.get(b.statuses[sortStatus] || "") ?? -1;
-      return bIndex - aIndex || a.createdAt.localeCompare(b.createdAt);
+      if (status && target < 0 && bIndex !== aIndex) return bIndex - aIndex;\n      const aLatest = (a.activity ?? []).reduce((latest, event) => Math.max(latest, Date.parse(event.at) || 0), Date.parse(a.createdAt) || 0);\n      const bLatest = (b.activity ?? []).reduce((latest, event) => Math.max(latest, Date.parse(event.at) || 0), Date.parse(b.createdAt) || 0);\n      return bLatest - aLatest || b.createdAt.localeCompare(a.createdAt);
     });
   }
   return rows;
