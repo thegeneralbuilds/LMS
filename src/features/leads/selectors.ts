@@ -11,7 +11,6 @@ interface LeadSelectionOptions {
   sortStatus: string;
   sortValue: string;
   sortMode: LeadSortMode;
-  activityChannel?: string;
 }
 
 function latestActivity(lead: Lead): number {
@@ -21,7 +20,7 @@ function latestActivity(lead: Lead): number {
   );
 }
 
-/** Selects leads by shared lead changes and optionally channel-specific pitch activity. */
+/** Selects leads and sorts them by the most recent recorded activity. */
 export function selectVisibleLeads({
   workspace,
   showArchived,
@@ -31,7 +30,6 @@ export function selectVisibleLeads({
   sortStatus,
   sortValue,
   sortMode,
-  activityChannel = "all",
 }: LeadSelectionOptions): Lead[] {
   if (!workspace?.leads.length) return [];
 
@@ -44,18 +42,6 @@ export function selectVisibleLeads({
   for (const lead of workspace.leads) {
     if (showArchived ? !lead.archived : Boolean(lead.archived)) continue;
     if (filterStatus && filterValue && lead.statuses[filterStatus] !== filterValue) continue;
-
-    if (activityChannel === "common") {
-      if (!(lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated")) continue;
-    } else if (activityChannel !== "all") {
-      const hasChannelActivity = (lead.activity ?? []).some(
-        (event) => event.kind === "pitch_clicked" && event.channel === activityChannel,
-      );
-      const hasCommonActivity = (lead.activity ?? []).some(
-        (event) => event.kind === "created" || event.kind === "updated",
-      );
-      if (!hasChannelActivity && !hasCommonActivity) continue;
-    }
 
     if (normalizedQuery) {
       const searchable = Object.values(lead.values).join("\n") + "\n" +
