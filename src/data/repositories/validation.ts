@@ -24,14 +24,15 @@ const isStatus = (value: unknown): value is Status =>
 const isPitch = (value: unknown): value is Pitch =>
   isRecord(value) && isString(value.id) && isString(value.name) &&
   isString(value.message) && typeof value.enabled === "boolean" &&
-  (value.channel === undefined || value.channel === "whatsapp" || value.channel === "email") &&
+  (value.channel === undefined || isString(value.channel)) &&
   (value.subject === undefined || isString(value.subject));
 
 const isLead = (value: unknown): value is Lead =>
   isRecord(value) && isString(value.id) && isStringRecord(value.values) &&
   isStringRecord(value.statuses) && isString(value.createdAt) &&
   (value.archived === undefined || typeof value.archived === "boolean") &&
-  (value.source === undefined || isString(value.source));
+  (value.source === undefined || isString(value.source)) &&
+  (value.activity === undefined || (Array.isArray(value.activity) && value.activity.every((item) => isRecord(item) && isString(item.id) && isString(item.at) && ["created", "updated", "pitch_clicked"].includes(String(item.kind)) && (item.channel === undefined || isString(item.channel)) && (item.pitchId === undefined || isString(item.pitchId)))));
 
 const isTeamUser = (value: unknown): value is TeamUser =>
   isRecord(value) && isString(value.id) && isString(value.name) &&
