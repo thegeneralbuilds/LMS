@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { testSupabaseConnection, type SupabaseConfig } from "./lib/supabase";
-import { Activity, Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Columns3, Download, Filter, FolderKanban, Inbox, LayoutDashboard, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, RefreshCw, Trash2, Upload, Users, X, Zap } from "lucide-react";
+import { Archive, ArrowDownUp, ArrowLeftRight, BarChart3, Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Columns3, Download, Filter, FolderKanban, Inbox, LayoutDashboard, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, RefreshCw, Trash2, Upload, Users, X, Zap } from "lucide-react";
 import type { AppData, Attribute, Channel, Lead, Status, TeamUser, Workspace } from "./types/domain";
 import { loadInitialData, STORAGE_KEY } from "./data/local-storage";
 import { uid } from "./lib/id";
