@@ -228,3 +228,22 @@ body{min-height:100vh;min-height:100dvh}
   color:#ffffff !important;
   -webkit-text-fill-color:#ffffff !important;
 }
+
+
+/* Keep long pitch lists scrollable on desktop and mobile. */
+.pitch-modal{
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+.pitch-modal .pitch-editor{
+  flex:0 0 auto;
+}
+.pitch-modal .modal-actions{
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  flex:0 0 auto;
+  background:linear-gradient(180deg,transparent,var(--palette-101314) 18%);
+}
