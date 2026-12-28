@@ -1,4 +1,4 @@
-import type { Lead, Workspace } from "../../types/domain";
+import type { Attribute, Lead, Workspace } from "../../types/domain";
 
 export type LeadInput = {
   values: Record<string, string>;
@@ -12,26 +12,39 @@ export class LeadValidationError extends Error {
   }
 }
 
+const normalizeKey = (value: string) => value.trim().toLocaleLowerCase();
+const RESERVED_IMPORT_KEYS = new Set(["id", "createdat", "archived", "source"]);
+
+function toImportString(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return JSON.stringify(value);
+}
+
+function inferAttributeType(name: string): Attribute["type"] {
+  const key = normalizeKey(name);
+  if (/e-?mail/.test(key)) return "email";
+  if (/phone|mobile|telephone|whatsapp|contact number/.test(key)) return "phone";
+  if (/rating|review count|count|employees|staff|year|price|amount|revenue/.test(key)) return "number";
+  return "text";
+}
+
 export function buildLead(workspace: Workspace, input: LeadInput, id: string, now = new Date().toISOString()): Lead {
   const values: Record<string, string> = {};
   const statuses: Record<string, string> = {};
-
-  for (const attribute of workspace.attributes) {
-    values[attribute.id] = String(input.values[attribute.id] ?? "").trim();
-  }
+  for (const attribute of workspace.attributes) values[attribute.id] = String(input.values[attribute.id] ?? "").trim();
   for (const status of workspace.statuses) {
     const selected = String(input.statuses[status.id] ?? "").trim();
     if (selected && !status.values.includes(selected)) {
-      throw new LeadValidationError(`"${selected}" is not a valid value for ${status.name}.`);
+      throw new LeadValidationError('"' + selected + '" is not a valid value for ' + status.name + ".");
     }
     statuses[status.id] = selected;
   }
-
-  const nameAttribute = workspace.attributes.find((attribute) => attribute.name.trim().toLowerCase() === "name");
+  const nameAttribute = workspace.attributes.find((attribute) => normalizeKey(attribute.name) === "name");
   if (!nameAttribute || !values[nameAttribute.id]) {
-    throw new LeadValidationError("A lead name is required. Add a Name attribute or provide a name.");
+    throw new LeadValidationError("A lead name is required. Include a Name field in every record or add a Name attribute.");
   }
-
   return { id, values, statuses, createdAt: now };
 }
 
@@ -48,10 +61,12 @@ export function upsertLead(workspace: Workspace, input: LeadInput, id: string, n
 
 export function setLeadArchived(workspace: Workspace, leadId: string, archived: boolean): Workspace {
   if (!workspace.leads.some((lead) => lead.id === leadId)) return workspace;
-  return {
-    ...workspace,
-    leads: workspace.leads.map((lead) => lead.id === leadId ? { ...lead, archived } : lead),
-  };
+  return { ...workspace, leads: workspace.leads.map((lead) => lead.id === leadId ? { ...lead, archived } : lead) };
+}
+
+function getRecordValue(row: Record<string, unknown>, label: string): unknown {
+  const key = Object.keys(row).find((candidate) => normalizeKey(candidate) === normalizeKey(label));
+  return key === undefined ? undefined : row[key];
 }
 
 export function mapImportedLead(record: unknown, workspace: Workspace, id: string, now = new Date().toISOString()): Lead {
@@ -59,25 +74,21 @@ export function mapImportedLead(record: unknown, workspace: Workspace, id: strin
     throw new LeadValidationError("Each imported lead must be a JSON object.");
   }
   const row = record as Record<string, unknown>;
-  const findValue = (label: string): string => {
-    const key = Object.keys(row).find((candidate) => candidate.trim().toLowerCase() === label.trim().toLowerCase());
-    const value = key ? row[key] : "";
-    return value === null || value === undefined ? "" : String(value).trim();
-  };
   const values: Record<string, string> = {};
   const statuses: Record<string, string> = {};
-  for (const attribute of workspace.attributes) values[attribute.id] = findValue(attribute.name);
+  for (const attribute of workspace.attributes) values[attribute.id] = toImportString(getRecordValue(row, attribute.name));
   for (const status of workspace.statuses) {
-    const value = findValue(status.name);
+    const value = toImportString(getRecordValue(row, status.name));
     if (value && !status.values.includes(value)) {
-      throw new LeadValidationError(`"${value}" is not a valid value for ${status.name}.`);
+      throw new LeadValidationError('"' + value + '" is not a valid value for ' + status.name + ".");
     }
     statuses[status.id] = value;
   }
   const lead = buildLead(workspace, { values, statuses }, id, now);
-  const source = findValue("source");
-  const createdAt = findValue("createdAt");
-  const archived = row.archived === true || String(row.archived).toLowerCase() === "true";
+  const source = toImportString(getRecordValue(row, "source"));
+  const createdAt = toImportString(getRecordValue(row, "createdAt"));
+  const archivedValue = getRecordValue(row, "archived");
+  const archived = archivedValue === true || String(archivedValue).toLowerCase() === "true";
   return {
     ...lead,
     ...(createdAt && !Number.isNaN(Date.parse(createdAt)) ? { createdAt } : {}),
@@ -86,14 +97,53 @@ export function mapImportedLead(record: unknown, workspace: Workspace, id: strin
   };
 }
 
+/**
+ * Schema-on-write import: unknown JSON properties become workspace attributes.
+ * Every lead shares that workspace schema; missing/null values are stored blank.
+ */
 export function importLeadRecords(workspace: Workspace, records: unknown[], createId: () => string) {
   if (records.length > 5000) throw new LeadValidationError("Import is limited to 5,000 leads per batch.");
-  const imported = records.map((record) => mapImportedLead(record, workspace, createId()));
+  if (!records.length) throw new LeadValidationError("The JSON array is empty.");
+  const rows = records.map((record, index) => {
+    if (typeof record !== "object" || record === null || Array.isArray(record)) {
+      throw new LeadValidationError("Record " + (index + 1) + ": each imported lead must be a JSON object.");
+    }
+    return record as Record<string, unknown>;
+  });
+
+  const existingNames = new Set(workspace.attributes.map((attribute) => normalizeKey(attribute.name)));
+  const statusNames = new Set(workspace.statuses.map((status) => normalizeKey(status.name)));
+  const discovered = new Map<string, string>();
+  for (const row of rows) {
+    for (const rawName of Object.keys(row)) {
+      const name = rawName.trim();
+      const key = normalizeKey(name);
+      if (!name || RESERVED_IMPORT_KEYS.has(key) || statusNames.has(key) || existingNames.has(key)) continue;
+      if (!discovered.has(key)) discovered.set(key, name);
+    }
+  }
+
+  const dynamicAttributes: Attribute[] = Array.from(discovered.values()).map((name) => ({
+    id: createId(),
+    name,
+    type: inferAttributeType(name),
+  }));
+  const importWorkspace: Workspace = { ...workspace, attributes: [...workspace.attributes, ...dynamicAttributes] };
+  const imported = rows.map((row, index) => {
+    try {
+      return mapImportedLead(row, importWorkspace, createId());
+    } catch (error) {
+      if (error instanceof LeadValidationError) {
+        throw new LeadValidationError("Record " + (index + 1) + ": " + error.message);
+      }
+      throw error;
+    }
+  });
   const existingIds = new Set(workspace.leads.map((lead) => lead.id));
   if (imported.some((lead) => existingIds.has(lead.id))) {
     throw new LeadValidationError("The import generated a duplicate lead identifier. Please retry.");
   }
-  return { ...workspace, leads: [...imported, ...workspace.leads] };
+  return { ...importWorkspace, leads: [...imported, ...workspace.leads] };
 }
 
 export function serializeLeads(workspace: Workspace, archivedOnly = false): string {
