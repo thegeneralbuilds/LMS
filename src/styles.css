@@ -228,3 +228,118 @@ body{min-height:100vh;min-height:100dvh}
   color:#ffffff !important;
   -webkit-text-fill-color:#ffffff !important;
 }
+
+
+/* GH-08: stronger surface hierarchy, with the sidebar as a distinct application rail. */
+.app-shell{background:var(--palette-090a0b)}
+.sidebar{
+  position:relative;
+  isolation:isolate;
+  background:linear-gradient(180deg,var(--palette-141819) 0%,var(--palette-0d1011) 100%);
+  border-right:1px solid var(--palette-343b3d);
+  box-shadow:10px 0 34px var(--palette-0007),inset -1px 0 0 var(--palette-1d2425);
+}
+.side-right .sidebar{
+  border-left:1px solid var(--palette-343b3d);
+  border-right:0;
+  box-shadow:-10px 0 34px var(--palette-0007),inset 1px 0 0 var(--palette-1d2425);
+}
+.brand{
+  position:relative;
+  margin:0 0 22px;
+  padding:5px 9px 20px;
+  border-bottom:1px solid var(--palette-303739);
+}
+.brand-mark{box-shadow:0 4px 16px var(--palette-0007),0 0 0 4px var(--palette-20291a)}
+.sidebar .nav-label{
+  padding:0 11px 11px;
+  color:var(--palette-a0a9a7);
+}
+.sidebar nav{gap:6px}
+.sidebar .nav-item{
+  position:relative;
+  min-height:43px;
+  border:1px solid transparent;
+  border-radius:10px;
+  transition:background .16s,border-color .16s,box-shadow .16s,color .16s,transform .16s;
+}
+.sidebar .nav-item:hover{
+  background:var(--palette-1a211b);
+  border-color:var(--palette-343e32);
+  box-shadow:inset 0 1px 0 var(--palette-ffffff08),0 3px 12px var(--palette-0005);
+  transform:translateX(1px);
+}
+.sidebar .nav-item.active{
+  background:linear-gradient(100deg,var(--palette-27321e),var(--palette-1b2418));
+  border-color:var(--palette-52633a);
+  box-shadow:inset 3px 0 var(--accent),inset 0 1px 0 var(--palette-ffffff08),0 4px 16px var(--palette-0005);
+  color:var(--palette-e7f6b5);
+}
+.sidebar .nav-item.active::after{
+  content:"";
+  position:absolute;
+  right:10px;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 10px var(--palette-d7f36a88);
+}
+.sidebar .nav-count{
+  border-color:var(--palette-465238);
+  background:var(--palette-222b1c);
+}
+.sidebar-bottom{
+  padding-top:14px;
+  border-top:1px solid var(--palette-303739);
+}
+.workspace-mini{
+  margin:0 0 10px;
+  padding:12px 10px;
+  border:1px solid var(--palette-343c3b);
+  border-radius:10px;
+  background:linear-gradient(145deg,var(--palette-1a201e),var(--palette-121716));
+  box-shadow:inset 0 1px 0 var(--palette-ffffff06),0 5px 16px var(--palette-0005);
+}
+.sidebar-links{padding:5px 0 9px}
+.sidebar-links button{
+  min-height:35px;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:7px 10px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.sidebar-links button:hover{
+  background:var(--palette-1a211b);
+  border-color:var(--palette-343e32);
+}
+.sidebar-foot{padding:10px 8px 2px;border-top:1px solid var(--palette-252c2d)}
+.sidebar-resizer::after{left:1px;width:3px;background:var(--palette-252d2c)}
+.sidebar-resizer:hover::after,.sidebar-resizer:focus-visible::after,.sidebar-resizer.is-resizing::after{background:var(--accent);box-shadow:0 0 10px var(--palette-d7f36a55)}
+/* Make the main content's cards read as separate, layered surfaces. */
+.workspace-switcher,.workspace-toolbar,.channel-switcher,.metric-card,.panel,.lead-pagination{
+  border-color:var(--palette-343b3d);
+  box-shadow:0 5px 18px var(--palette-0004),inset 0 1px 0 var(--palette-ffffff04);
+}
+.lead-card{
+  border-color:var(--palette-343b3d);
+  box-shadow:0 5px 18px var(--palette-0004),inset 0 1px 0 var(--palette-ffffff04);
+}
+.lead-card:hover{
+  border-color:var(--palette-657a42);
+  box-shadow:0 10px 26px var(--palette-0007),0 0 0 1px var(--palette-657a4233);
+}
+.table-wrap,.configuration-section,.settings-tabs{
+  box-shadow:0 5px 18px var(--palette-0004);
+}
+@media(max-width:760px){
+  .sidebar{
+    border-right:1px solid var(--palette-46504c);
+    box-shadow:18px 0 48px var(--palette-000b);
+  }
+  .side-right .sidebar{
+    border-left:1px solid var(--palette-46504c);
+    box-shadow:-18px 0 48px var(--palette-000b);
+  }
+  .sidebar-bottom{padding-top:12px}
+}
