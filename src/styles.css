@@ -247,3 +247,19 @@ body{min-height:100vh;min-height:100dvh}
   flex:0 0 auto;
   background:linear-gradient(180deg,transparent,var(--palette-101314) 18%);
 }
+
+
+/* Branded pitch-name dialog, keeping the existing Add Pitch control unchanged. */
+.pitch-name-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:var(--palette-000b);backdrop-filter:blur(3px)}
+.pitch-name-dialog{width:min(420px,100%);padding:23px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 24px 80px var(--palette-000b);animation:pitch-dialog-in .16s ease-out}
+.pitch-name-eyebrow{margin-bottom:9px;color:var(--theme-accent);font-size:9px;font-weight:800;letter-spacing:.14em}
+.pitch-name-dialog h3{margin:0 0 7px;font-size:19px;letter-spacing:-.03em}
+.pitch-name-dialog p{margin:0 0 19px;color:var(--theme-muted);font-size:11px;line-height:1.6}
+.pitch-name-dialog label{display:block;margin-bottom:7px;color:var(--theme-text);font-size:10px;font-weight:700}
+.pitch-name-dialog>input{width:100%;height:42px;padding:0 12px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font:inherit;font-size:12px;outline:none}
+.pitch-name-dialog>input:focus{border-color:var(--theme-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-accent) 16%,transparent)}
+.pitch-name-dialog>input::placeholder{color:var(--theme-muted)}
+.pitch-name-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.pitch-name-actions .button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes pitch-dialog-in{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.pitch-name-dialog{padding:19px}.pitch-name-actions{display:grid;grid-template-columns:1fr 1fr}.pitch-name-actions .button{justify-content:center}}
