@@ -263,3 +263,18 @@ body{min-height:100vh;min-height:100dvh}
 .pitch-name-actions .button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes pitch-dialog-in{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.pitch-name-dialog{padding:19px}.pitch-name-actions{display:grid;grid-template-columns:1fr 1fr}.pitch-name-actions .button{justify-content:center}}
+
+
+/* Keep desktop navigation anchored to the viewport, independent of page content height. */
+@media(min-width:761px){
+  .app-shell>.sidebar{
+    position:sticky;
+    top:0;
+    align-self:flex-start;
+    height:100vh;
+    min-height:100vh;
+    max-height:100vh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
