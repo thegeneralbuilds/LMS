@@ -232,7 +232,8 @@ function App(){
  const addStatus=()=>{if(!ws)return;const name=prompt("Activity status name");if(!name?.trim())return;const raw=prompt("Values, separated by commas","Not contacted, Contacted, Converted");if(raw===null)return;const values=raw.split(",").map(x=>x.trim()).filter(Boolean);if(!values.length)return;const ordered=confirm("Should these values represent an ordered progression?");updateWs(w=>({...w,statuses:[...w.statuses,{id:uid(),name:name.trim(),values,ordered}]}));};
  const [pitchNameOpen,setPitchNameOpen]=useState(false);
  const [pitchName,setPitchName]=useState("");
- const addPitch=()=>{setPitchName("");setPitchNameOpen(true);};\n const savePitchName=()=>{const name=pitchName.trim();if(!ws||!name)return;updateWs(w=>({...w,pitches:[...w.pitches,{id:uid(),name,channel:activeChannel,message:activeChannel==="email"?"Hi $Name,\\n\\nI wanted to reach out about $Interested In.":"Hi $Name, ...",subject:activeChannel==="email"?"Following up about $Interested In":"",enabled:true}]}));setPitchNameOpen(false);setPitchName("");};
+ const addPitch=()=>{setPitchName("");setPitchNameOpen(true);};
+ const savePitchName=()=>{const name=pitchName.trim();if(!ws||!name)return;updateWs(w=>({...w,pitches:[...w.pitches,{id:uid(),name,channel:activeChannel,message:activeChannel==="email"?"Hi $Name,\\n\\nI wanted to reach out about $Interested In.":"Hi $Name, ...",subject:activeChannel==="email"?"Following up about $Interested In":"",enabled:true}]}));setPitchNameOpen(false);setPitchName("");};
  const deleteLead=(lead:Lead,archive:boolean)=>{if(!ws)return;updateWs(w=>setLeadArchived(w,lead.id,archive));setSelected(null);notify(archive?"Lead archived":"Lead restored");};
  const modalClose=()=>{setModal("");setEditingId(null);setForm({});};
  return <div className={`app-shell ${sidebarSide==="right"?"side-right":""} ${themeMode==="winter"?"theme-winter":""}`} style={themeStyle}>
