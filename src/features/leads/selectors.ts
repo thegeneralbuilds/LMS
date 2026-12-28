@@ -14,10 +14,14 @@ interface LeadSelectionOptions {
   activityChannel?: string;
 }
 
-/**
- * Derives the visible lead set without allocating multiple intermediate
- * searchable arrays for every row. This remains synchronous and deterministic.
- */
+function latestActivity(lead: Lead): number {
+  return (lead.activity ?? []).reduce(
+    (latest, event) => Math.max(latest, Date.parse(event.at) || 0),
+    Date.parse(lead.createdAt) || 0,
+  );
+}
+
+/** Selects leads by shared lead changes and optionally channel-specific pitch activity. */
 export function selectVisibleLeads({
   workspace,
   showArchived,
@@ -27,6 +31,7 @@ export function selectVisibleLeads({
   sortStatus,
   sortValue,
   sortMode,
+  activityChannel = "all",
 }: LeadSelectionOptions): Lead[] {
   if (!workspace?.leads.length) return [];
 
@@ -34,13 +39,25 @@ export function selectVisibleLeads({
   const status = sortStatus ? workspace.statuses.find((item) => item.id === sortStatus) : undefined;
   const target = status && sortValue ? status.values.indexOf(sortValue) : -1;
   const statusOrder = status ? new Map(status.values.map((value, index) => [value, index])) : null;
-
   const rows: Lead[] = [];
+
   for (const lead of workspace.leads) {
     if (showArchived ? !lead.archived : Boolean(lead.archived)) continue;
     if (filterStatus && filterValue && lead.statuses[filterStatus] !== filterValue) continue;
 
-    if (activityChannel !== "all" && activityChannel !== "common") {\n      const hasChannelActivity = (lead.activity ?? []).some((event) => event.kind === "pitch_clicked" && event.channel === activityChannel);\n      const hasCommonActivity = (lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated");\n      if (!hasChannelActivity && !hasCommonActivity) continue;\n    } else if (activityChannel === "common" && !(lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated")) {\n      continue;\n    }\n\n    if (normalizedQuery) {
+    if (activityChannel === "common") {
+      if (!(lead.activity ?? []).some((event) => event.kind === "created" || event.kind === "updated")) continue;
+    } else if (activityChannel !== "all") {
+      const hasChannelActivity = (lead.activity ?? []).some(
+        (event) => event.kind === "pitch_clicked" && event.channel === activityChannel,
+      );
+      const hasCommonActivity = (lead.activity ?? []).some(
+        (event) => event.kind === "created" || event.kind === "updated",
+      );
+      if (!hasChannelActivity && !hasCommonActivity) continue;
+    }
+
+    if (normalizedQuery) {
       const searchable = Object.values(lead.values).join("\n") + "\n" +
         Object.values(lead.statuses).join("\n") + "\n" +
         (lead.source ?? "") + "\n" + lead.id;
@@ -54,12 +71,13 @@ export function selectVisibleLeads({
     rows.push(lead);
   }
 
-  if (!status || target < 0) {
-    rows.sort((a, b) => {
+  rows.sort((a, b) => {
+    if (status && target < 0) {
       const aIndex = statusOrder?.get(a.statuses[sortStatus] || "") ?? -1;
       const bIndex = statusOrder?.get(b.statuses[sortStatus] || "") ?? -1;
-      if (status && target < 0 && bIndex !== aIndex) return bIndex - aIndex;\n      const aLatest = (a.activity ?? []).reduce((latest, event) => Math.max(latest, Date.parse(event.at) || 0), Date.parse(a.createdAt) || 0);\n      const bLatest = (b.activity ?? []).reduce((latest, event) => Math.max(latest, Date.parse(event.at) || 0), Date.parse(b.createdAt) || 0);\n      return bLatest - aLatest || b.createdAt.localeCompare(a.createdAt);
-    });
-  }
+      if (bIndex !== aIndex) return bIndex - aIndex;
+    }
+    return latestActivity(b) - latestActivity(a) || b.createdAt.localeCompare(a.createdAt);
+  });
   return rows;
 }
